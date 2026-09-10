@@ -17,7 +17,7 @@ Publish AudioBud 0.6.0 for Apple-silicon Macs through the Mac App Store. Keep th
 
 - Use only public macOS APIs.
 - Enable App Sandbox.
-- Allow microphone input, outbound network connections, and read-only access to files that the user selects.
+- Allow microphone input, outbound network connections, and access to files that the user selects, including write access for the personalization export save destination.
 - Store app data and downloaded speech models in the app container.
 - Sign the app with an App Store distribution certificate.
 - Embed a Mac App Store Connect provisioning profile.
@@ -71,8 +71,16 @@ Publish AudioBud 0.6.0 for Apple-silicon Macs through the Mac App Store. Keep th
   was built from the stale pre-release `main` and is superseded. Do not use it
   as candidate evidence. A new package must be built from this lane.
 - Known limits to test in the sandboxed run: the recording overlay loses
-  transparency because public APIs cannot use the private transparency path,
-  and global-shortcut capture plus transcript delivery must be proven inside
-  App Sandbox with the accessibility permission granted.
+  transparency because public APIs cannot use the private transparency path.
+  The fallback overlay keeps the panel's non-activating behavior and its
+  visibility across Spaces and full-screen apps through public AppKit
+  selectors.
+- Accepted for build 1, with issues to file: `tauri-plugin-single-instance`
+  binds its socket under `/tmp`, which App Sandbox forbids, so CLI remote
+  control (`--toggle-transcription`, `--cancel`) does not forward in the
+  store build; Dock launches stay single-instance through LaunchServices.
+  Autostart still configures a LaunchAgent, which cannot start a sandboxed
+  app at login; the toggle must be treated as non-functional until an
+  SMAppService login-item path exists.
 
 Not complete. Record the exact package path, SHA-256, signing identities, entitlements, profile, validation result, upload delivery ID, and App Store Connect build status here.

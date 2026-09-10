@@ -29,7 +29,7 @@ describe("macOS App Store package", () => {
       "com.apple.security.device.microphone",
       "com.apple.security.device.audio-input",
       "com.apple.security.network.client",
-      "com.apple.security.files.user-selected.read-only",
+      "com.apple.security.files.user-selected.read-write",
     ]) {
       expect(entitlements).toContain(`<key>${key}</key>`);
     }
@@ -40,7 +40,7 @@ describe("macOS App Store package", () => {
     expect(entitlements).toContain("<string>5624SD289G</string>");
     expect(entitlements).not.toContain("get-task-allow");
     expect(entitlements).not.toContain("network.server");
-    expect(entitlements).not.toContain("files.user-selected.read-write");
+    expect(entitlements).not.toContain("user-selected.read-only");
   });
 
   test("declares the export-compliance value", () => {
@@ -106,6 +106,14 @@ describe("macOS App Store package", () => {
     expect(pkg.scripts["bindings:generate"]).toContain(
       "--example generate-bindings",
     );
+  });
+
+  test("keeps the no-panel overlay non-activating and Space-visible", () => {
+    const overlay = read("src-tauri/src/overlay.rs");
+
+    expect(overlay).toContain("apply_public_window_behaviors");
+    expect(overlay).toContain("setActivationBehavior");
+    expect(overlay).toContain("setCollectionBehavior");
   });
 
   test("provides a fail-closed package command", () => {

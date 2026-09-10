@@ -368,6 +368,7 @@ dependencies = [
  "hound",
  "image",
  "log",
+ "objc2",
  "once_cell",
  "regex",
  "reqwest 0.12.28",

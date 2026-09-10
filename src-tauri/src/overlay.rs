@@ -497,10 +497,8 @@ fn build_recording_overlay(app_handle: &AppHandle) -> Result<(), String> {
 
     match builder.build() {
         Ok(window) => {
-            // Only the Linux and Windows paths touch the window handle; the
-            // macOS App Store build compiles this arm with neither block.
-            #[cfg(not(any(target_os = "linux", target_os = "windows")))]
-            let _ = window;
+            #[cfg(all(target_os = "macos", not(feature = "overlay-panel")))]
+            apply_public_window_behaviors(&window)?;
 
             #[cfg(target_os = "linux")]
             {
@@ -554,6 +552,36 @@ fn build_recording_overlay(app_handle: &AppHandle) -> Result<(), String> {
         .build()
         .map(|panel| panel.hide())
         .map_err(|error| format!("Failed to create recording overlay panel: {error}"))
+}
+
+/// Public-API window behaviors the panel path gets for free: the overlay
+/// never activates AudioBud (so foreground delivery cannot paste into us),
+/// and it stays visible on every Space and above full-screen apps. Both
+/// selectors are public AppKit and safe for App Store distribution.
+#[cfg(all(target_os = "macos", not(feature = "overlay-panel")))]
+fn apply_public_window_behaviors(window: &tauri::WebviewWindow) -> Result<(), String> {
+    /// NSWindowActivationBehaviorProhibited: clicking the window never
+    /// activates the application.
+    const ACTIVATION_PROHIBITED: isize = 2;
+    /// NSWindowCollectionBehaviorCanJoinAllSpaces.
+    const CAN_JOIN_ALL_SPACES: usize = 1 << 0;
+    /// NSWindowCollectionBehaviorFullScreenAuxiliary.
+    const FULL_SCREEN_AUXILIARY: usize = 1 << 8;
+
+    let ns_window = window
+        .ns_window()
+        .map_err(|error| format!("Failed to get the overlay NSWindow: {error}"))?
+        as *mut objc2::runtime::AnyObject;
+
+    unsafe {
+        let _: () = objc2::msg_send![ns_window, setActivationBehavior: ACTIVATION_PROHIBITED];
+        let _: () = objc2::msg_send![
+            ns_window,
+            setCollectionBehavior: CAN_JOIN_ALL_SPACES | FULL_SCREEN_AUXILIARY
+        ];
+    }
+
+    Ok(())
 }
 
 /// Payload for the `show-overlay` event. `raw` tells the overlay whether the current dictation
