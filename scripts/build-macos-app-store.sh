@@ -49,6 +49,17 @@ PROFILE_WORK_DIRECTORY=$(mktemp -d)
 PROFILE_PLIST="$PROFILE_WORK_DIRECTORY/profile.plist"
 security cms -D -i "$PROFILE_PATH" > "$PROFILE_PLIST"
 
+# Fail closed on private APIs: the App Store build must resolve without the
+# overlay-panel feature, or the binary ships Tauri's private-API code paths.
+RESOLVED_TAURI_FEATURES=$(cd "$REPOSITORY_ROOT/src-tauri" && cargo tree --offline -e features -i tauri 2>/dev/null) ||
+  fail "Could not resolve the Tauri feature graph."
+if grep -q "macos-private-api" <<<"$RESOLVED_TAURI_FEATURES"; then
+  fail "The resolved Tauri feature graph enables macos-private-api."
+fi
+if grep -q "tauri-nspanel" <<<"$RESOLVED_TAURI_FEATURES"; then
+  fail "The resolved dependency graph contains tauri-nspanel."
+fi
+
 PROFILE_APPLICATION_IDENTIFIER=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.application-identifier" "$PROFILE_PLIST")
 PROFILE_TEAM_IDENTIFIER=$(/usr/libexec/PlistBuddy -c "Print :Entitlements:com.apple.developer.team-identifier" "$PROFILE_PLIST")
 

@@ -59,6 +59,55 @@ describe("macOS App Store package", () => {
     );
   });
 
+  test("resolves without private-API dependencies", () => {
+    const manifest = read("src-tauri/Cargo.toml");
+
+    expect(manifest).toMatch(/^default = \[\]$/m);
+    expect(manifest).toMatch(
+      /tauri-nspanel = \{ git = [^\n]*optional = true \}/,
+    );
+    expect(manifest).toMatch(
+      /overlay-panel = \["dep:tauri-nspanel", "tauri\/macos-private-api"\]/,
+    );
+    expect(manifest).not.toMatch(/^tauri = \{ [^\n]*"macos-private-api"/m);
+  });
+
+  test("gates the panel overlay behind the feature", () => {
+    const overlay = read("src-tauri/src/overlay.rs");
+
+    expect(overlay).toContain(
+      '#[cfg(any(not(target_os = "macos"), not(feature = "overlay-panel")))]',
+    );
+    expect(overlay).toContain(
+      '#[cfg(all(target_os = "macos", feature = "overlay-panel"))]',
+    );
+
+    const lib = read("src-tauri/src/lib.rs");
+    expect(lib).toContain(
+      '#[cfg(all(target_os = "macos", feature = "overlay-panel"))]',
+    );
+  });
+
+  test("fails closed on a private-API feature graph", () => {
+    const script = read("scripts/build-macos-app-store.sh");
+
+    expect(script).toContain("cargo tree --offline -e features -i tauri");
+    expect(script).toContain(
+      "The resolved Tauri feature graph enables macos-private-api.",
+    );
+    expect(script).toContain(
+      "The resolved dependency graph contains tauri-nspanel.",
+    );
+  });
+
+  test("keeps the bindings command working for the moved generator", () => {
+    const pkg = JSON.parse(read("package.json"));
+
+    expect(pkg.scripts["bindings:generate"]).toContain(
+      "--example generate-bindings",
+    );
+  });
+
   test("provides a fail-closed package command", () => {
     const script = read("scripts/build-macos-app-store.sh");
 

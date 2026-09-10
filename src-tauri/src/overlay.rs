@@ -7,16 +7,16 @@ use std::sync::Mutex;
 use tauri::{AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize};
 use tauri_specta::Event;
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(any(not(target_os = "macos"), not(feature = "overlay-panel")))]
 use log::debug;
 
-#[cfg(not(target_os = "macos"))]
+#[cfg(any(not(target_os = "macos"), not(feature = "overlay-panel")))]
 use tauri::WebviewWindowBuilder;
 
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", feature = "overlay-panel"))]
 use tauri::WebviewUrl;
 
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", feature = "overlay-panel"))]
 use tauri_nspanel::{tauri_panel, CollectionBehavior, PanelBuilder, PanelLevel};
 
 #[cfg(target_os = "linux")]
@@ -25,7 +25,7 @@ use gtk_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
 #[cfg(target_os = "linux")]
 use std::env;
 
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", feature = "overlay-panel"))]
 tauri_panel! {
     panel!(RecordingOverlayPanel {
         config: {
@@ -448,7 +448,10 @@ fn calculate_overlay_position(app_handle: &AppHandle) -> Option<(f64, f64)> {
 }
 
 /// Creates the recording overlay window and keeps it hidden by default.
-#[cfg(not(target_os = "macos"))]
+/// Also serves the App Store lane on macOS: without the `overlay-panel`
+/// feature the overlay is a plain always-on-top window and loses
+/// transparency, but stays fully functional.
+#[cfg(any(not(target_os = "macos"), not(feature = "overlay-panel")))]
 fn build_recording_overlay(app_handle: &AppHandle) -> Result<(), String> {
     // On Linux (Wayland), monitor detection often fails, but we don't need exact coordinates
     // for Layer Shell as we use anchors. On other platforms, we require a monitor.
@@ -478,9 +481,15 @@ fn build_recording_overlay(app_handle: &AppHandle) -> Result<(), String> {
     .decorations(false)
     .always_on_top(true)
     .skip_taskbar(true)
-    .transparent(true)
     .focused(false)
     .visible(false);
+
+    // Transparency is private-API territory on macOS; the App Store lane
+    // builds without it and renders an opaque overlay instead.
+    #[cfg(any(not(target_os = "macos"), feature = "overlay-panel"))]
+    {
+        builder = builder.transparent(true);
+    }
 
     if let Some(data_dir) = crate::portable::data_dir() {
         builder = builder.data_directory(data_dir.join("webview"));
@@ -488,6 +497,11 @@ fn build_recording_overlay(app_handle: &AppHandle) -> Result<(), String> {
 
     match builder.build() {
         Ok(window) => {
+            // Only the Linux and Windows paths touch the window handle; the
+            // macOS App Store build compiles this arm with neither block.
+            #[cfg(not(any(target_os = "linux", target_os = "windows")))]
+            let _ = window;
+
             #[cfg(target_os = "linux")]
             {
                 // Try to initialize GTK layer shell, ignore errors if compositor doesn't support it
@@ -511,7 +525,7 @@ fn build_recording_overlay(app_handle: &AppHandle) -> Result<(), String> {
 }
 
 /// Creates the recording overlay panel and keeps it hidden by default (macOS)
-#[cfg(target_os = "macos")]
+#[cfg(all(target_os = "macos", feature = "overlay-panel"))]
 fn build_recording_overlay(app_handle: &AppHandle) -> Result<(), String> {
     let (x, y) = calculate_overlay_position(app_handle)
         .ok_or_else(|| "Failed to determine overlay position".to_string())?;

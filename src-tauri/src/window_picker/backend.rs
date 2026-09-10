@@ -80,7 +80,6 @@ pub fn open_picker(app: &AppHandle) {
     .maximizable(false)
     .minimizable(false)
     .decorations(false)
-    .transparent(true)
     .shadow(false)
     .always_on_top(true)
     .skip_taskbar(true)
@@ -89,6 +88,13 @@ pub fn open_picker(app: &AppHandle) {
     // takes focus. The window it was opened over is captured per row, not from
     // the foreground, so borrowing focus here costs nothing.
     .focused(true);
+
+    // Transparency is private-API territory on macOS; the App Store lane
+    // builds without it and renders an opaque picker instead.
+    #[cfg(any(not(target_os = "macos"), feature = "overlay-panel"))]
+    {
+        builder = builder.transparent(true);
+    }
 
     if let Some(data_dir) = crate::portable::data_dir() {
         builder = builder.data_directory(data_dir.join("webview"));

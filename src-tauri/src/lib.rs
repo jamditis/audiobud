@@ -775,7 +775,7 @@ pub fn run(cli_args: CliArgs) {
                 .build(),
         );
 
-    #[cfg(target_os = "macos")]
+    #[cfg(all(target_os = "macos", feature = "overlay-panel"))]
     {
         builder = builder.plugin(tauri_nspanel::init());
     }

@@ -8,7 +8,11 @@ license = "MIT"
 default-run = "audiobud"
 
 [features]
+default = []
 generate-bindings = ["dep:specta-typescript"]
+# macOS-only NSPanel overlay with Tauri's private-API surface. The App Store
+# lane builds without it and falls back to a plain always-on-top window.
+overlay-panel = ["dep:tauri-nspanel", "tauri/macos-private-api"]
 
 [profile.dev]
 incremental = true # Compile your binary in smaller steps.
@@ -106,7 +110,7 @@ clipboard-win = "5.4"
 image = { version = "0.25", default-features = false, features = ["png"] }
 
 [target.'cfg(target_os = "macos")'.dependencies]
-tauri-nspanel = { git = "https://github.com/ahkohd/tauri-nspanel", rev = "da9c9a8d4eb7f0524a2508988df1a7d9585b4904" }
+tauri-nspanel = { git = "https://github.com/ahkohd/tauri-nspanel", rev = "da9c9a8d4eb7f0524a2508988df1a7d9585b4904", optional = true }
 transcribe-rs = { version = "0.3.3", features = ["whisper-metal"] }
 
 [target.'cfg(target_os = "linux")'.dependencies]
