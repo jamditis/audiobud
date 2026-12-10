@@ -34,9 +34,27 @@ jobs:
         with:
           fetch-depth: 2
           persist-credentials: false
+      - name: Count paths in the exact diff
+        id: paths
+        if: steps.checkout.outcome == 'success'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          if changed=$(git diff --name-only --no-renames -z "$BASE_SHA" "$GITHUB_SHA" -- | python3 -c '
+          import sys
+
+          # The path action logs matched filenames.
+          paths = sys.stdin.buffer.read()
+          if b"\r" in paths or b"\n" in paths:
+              raise SystemExit(1)
+          print(paths.count(b"\0"))
+          ') && [[ "$changed" -gt 0 ]]; then
+            printf 'count=%s\n' "$changed" >> "$GITHUB_OUTPUT"
+          fi
       - name: Select affected tests
         id: changes
-        if: steps.checkout.outcome == 'success'
+        if: steps.paths.outputs.count != ''
         continue-on-error: true
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
@@ -50,16 +68,15 @@ jobs:
         id: scope
         if: steps.changes.outcome == 'success'
         env:
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          CHANGED_COUNT: ${{ steps.paths.outputs.count }}
           DOCS: ${{ steps.changes.outputs.docs_count }}
           WINDOWS_MOCK_UNAFFECTED: ${{ steps.changes.outputs.windows_mock_unaffected_count }}
         shell: bash
         run: |
-          if changed=$(git diff --name-only --no-renames -z "$BASE_SHA" "$GITHUB_SHA" -- | tr -cd '\000' | wc -c) &&
-            [[ "$changed" -gt 0 ]]; then
-            if [[ "$changed" -eq "$DOCS" ]]; then printf 'skip-native=true\n'; fi
-            if [[ "$changed" -eq "$WINDOWS_MOCK_UNAFFECTED" ]]; then printf 'skip-windows-mock=true\n'; fi
-          fi >> "$GITHUB_OUTPUT"
+          {
+            if [[ "$CHANGED_COUNT" -eq "$DOCS" ]]; then printf 'skip-native=true\n'; fi
+            if [[ "$CHANGED_COUNT" -eq "$WINDOWS_MOCK_UNAFFECTED" ]]; then printf 'skip-windows-mock=true\n'; fi
+          } >> "$GITHUB_OUTPUT"
 
   frontend:
     name: Frontend (lint, format, types, unit tests)
