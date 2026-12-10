@@ -7,23 +7,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - "src-tauri/**"
-      - ".github/workflows/engine.yml"
-      - ".github/workflows/ci.yml"
-      - "src/**"
-      - "package.json"
-      - "bun.lock"
-      - "vite.config.*"
-      - "tsconfig*.json"
-      - "*.html"
-      - "scripts/tauri.ts"
-      - "scripts/native-platform.ts"
   pull_request:
     paths:
       - "src-tauri/**"
-      - ".github/workflows/engine.yml"
-      - ".github/workflows/ci.yml"
+      - ".github/workflows/**"
       - "src/**"
       - "package.json"
       - "bun.lock"

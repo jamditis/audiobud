@@ -20,6 +20,64 @@ env:
   SILERO_VAD_SHA256: a35ebf52fd3ce5f1469b2a36158dba761bc47b973ea3382b3186ca15b1f5af28
 
 jobs:
+  affected:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      skip-native: ${{ steps.scope.outputs.skip-native }}
+      skip-windows-mock: ${{ steps.scope.outputs.skip-windows-mock }}
+    steps:
+      - uses: actions/checkout@v4
+        id: checkout
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - name: Count paths in the exact diff
+        id: paths
+        if: steps.checkout.outcome == 'success'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        shell: bash
+        run: |
+          if changed=$(git diff --name-only --no-renames -z "$BASE_SHA" "$GITHUB_SHA" -- | python3 -c '
+          import sys
+
+          # The path action logs matched filenames.
+          paths = sys.stdin.buffer.read()
+          if b"\r" in paths or b"\n" in paths:
+              raise SystemExit(1)
+          print(paths.count(b"\0"))
+          ') && [[ "$changed" -gt 0 ]]; then
+            printf 'count=%s\n' "$changed" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Select affected tests
+        id: changes
+        if: steps.paths.outputs.count != ''
+        continue-on-error: true
+        uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
+        with:
+          token: ""
+          filters: |
+            docs: &docs '{docs/**/*.md,README.md,CLAUDE.md,AGENTS.md,CONTRIBUTING.md}'
+            windows_mock_unaffected:
+              - *docs
+              - 'bun.lock'
+      - name: Confirm each skip against the complete diff
+        id: scope
+        if: steps.changes.outcome == 'success'
+        env:
+          CHANGED_COUNT: ${{ steps.paths.outputs.count }}
+          DOCS: ${{ steps.changes.outputs.docs_count }}
+          WINDOWS_MOCK_UNAFFECTED: ${{ steps.changes.outputs.windows_mock_unaffected_count }}
+        shell: bash
+        run: |
+          {
+            if [[ "$CHANGED_COUNT" -eq "$DOCS" ]]; then printf 'skip-native=true\n'; fi
+            if [[ "$CHANGED_COUNT" -eq "$WINDOWS_MOCK_UNAFFECTED" ]]; then printf 'skip-windows-mock=true\n'; fi
+          } >> "$GITHUB_OUTPUT"
+
   frontend:
     name: Frontend (lint, format, types, unit tests)
     runs-on: ubuntu-latest
@@ -69,6 +127,8 @@ jobs:
         run: bun run test
 
   rust-tests:
+    needs: affected
+    if: ${{ !cancelled() && needs.affected.outputs.skip-native != 'true' }}
     # Legacy name is required by branch protection. This job now validates the
     # real Apple Silicon engine instead of a Linux mock. Do not rename the
     # check without a separate branch-protection change.
@@ -148,6 +208,8 @@ jobs:
         run: bun run tauri build --no-bundle --ci
 
   rust-tests-windows:
+    needs: affected
+    if: ${{ !cancelled() && needs.affected.outputs.skip-windows-mock != 'true' }}
     name: Rust tests (Windows, mock transcription, no GPU)
     # The unicode/surrogate path regression tests (issue #56) are
     # cfg(windows)-gated: unpaired-surrogate names and the reported profile
