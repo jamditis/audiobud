@@ -58,7 +58,7 @@ jobs:
         continue-on-error: true
         uses: dorny/paths-filter@ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d # v4.0.3
         with:
-          token: ''
+          token: ""
           filters: |
             docs: &docs '{docs/**/*.md,README.md,CLAUDE.md,AGENTS.md,CONTRIBUTING.md}'
             windows_mock_unaffected:
