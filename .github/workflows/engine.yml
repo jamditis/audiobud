@@ -7,23 +7,10 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths:
-      - "src-tauri/**"
-      - ".github/workflows/engine.yml"
-      - ".github/workflows/ci.yml"
-      - "src/**"
-      - "package.json"
-      - "bun.lock"
-      - "vite.config.*"
-      - "tsconfig*.json"
-      - "*.html"
-      - "scripts/tauri.ts"
-      - "scripts/native-platform.ts"
   pull_request:
     paths:
       - "src-tauri/**"
-      - ".github/workflows/engine.yml"
-      - ".github/workflows/ci.yml"
+      - ".github/workflows/**"
       - "src/**"
       - "package.json"
       - "bun.lock"
@@ -50,6 +37,10 @@ jobs:
     # engine anywhere else would prove less than it appears to.
     runs-on: windows-latest
     timeout-minutes: 90
+    # ort-sys rc.12 derives the DLL destination from Cargo's old OUT_DIR layout.
+    # Keep the temporary Cargo 1.100 opt-out until the ONNX dependency supports v2 (#360).
+    env:
+      __CARGO_TEMPORARY_BUILD_DIR_NEW_LAYOUT_OPT_OUT: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6

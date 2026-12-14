@@ -67,10 +67,9 @@ describe("engine workflow", () => {
   });
 
   it("runs whenever Rust changes, and on the workflow itself", () => {
-    // A paths filter that misses the workflow file means a change to this job
-    // cannot be tested by the pull request that makes it.
+    expect(engine).toContain("    branches: [main]\n  pull_request:");
     expect(engine).toContain('- "src-tauri/**"');
-    expect(engine).toContain('- ".github/workflows/engine.yml"');
+    expect(engine).toContain('- ".github/workflows/**"');
   });
 
   it("keeps the fast mocked jobs in ci.yml and says where the real one lives", () => {
