@@ -216,6 +216,10 @@ jobs:
     # paths only exist there. Without this job they never run in CI.
     runs-on: windows-latest
     timeout-minutes: 40
+    # ort-sys rc.12 derives the DLL destination from Cargo's old OUT_DIR layout.
+    # Keep the temporary Cargo 1.100 opt-out until the ONNX dependency supports v2 (#360).
+    env:
+      __CARGO_TEMPORARY_BUILD_DIR_NEW_LAYOUT_OPT_OUT: "1"
     steps:
       - uses: actions/checkout@v4
 
