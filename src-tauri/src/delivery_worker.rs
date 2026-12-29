@@ -163,22 +163,12 @@ impl DeliveryWorker {
     /// "refused and logged", not "silently truncated mid-keystroke" (#161
     /// review round 4, finding 1).
     ///
-    /// Deliberate tradeoff, corrected and narrowed (#161 review round 5,
-    /// finding A; round 6, finding 1): a delivery refused here during quit
-    /// is not attempted at all, so its paste never happens. That alone is an
-    /// acceptable price for a user-initiated quit, and preferable to either
-    /// hanging quit to finish it or pasting into a dying process -- but,
-    /// unlike an earlier version of this comment claimed, the transcript's
-    /// history entry is **not** guaranteed to already exist by the time this
-    /// runs: `actions.rs` only calls `hm.save_entry` *after*
-    /// `enqueue_transcript_delivery` returns (so after `run` has already
-    /// decided to refuse), and only when the concurrent WAV save succeeded
-    /// (`else if wav_saved`, in the branch this queues from). A delivery
-    /// refused here whose WAV save also failed has no persisted copy at all
-    /// -- residual data loss this PR does not close. The real fix is
-    /// persisting the transcript before the delivery queue ever accepts it,
-    /// upstream in `actions.rs`; tracked as #300, deferred to v0.8.0 rather
-    /// than folded into this PR's scope.
+    /// Deliberate tradeoff: a delivery refused here during quit is not
+    /// attempted at all, so its paste never happens. That is preferable to
+    /// either hanging quit to finish it or pasting into a dying process,
+    /// because `save_then_deliver` in `actions.rs` writes the transcript to
+    /// history before the queue accepts it (#300). A user whose settings keep
+    /// no history has no copy of a refused transcript.
     ///
     /// [`shutdown`]: DeliveryWorker::shutdown
     pub fn run(&self, job: DeliveryJob) {
@@ -189,7 +179,7 @@ impl DeliveryWorker {
                 warn!(
                     "Delivery worker is shutting down; refusing to deliver on the calling \
                      thread to avoid a paste truncated by the process exiting mid-delivery. \
-                     The transcript is already saved to history; only its paste is skipped."
+                     The transcript is in history unless the settings keep none."
                 );
                 return;
             }
@@ -203,7 +193,7 @@ impl DeliveryWorker {
                 warn!(
                     "Delivery worker is shutting down; refusing to deliver on the calling \
                      thread to avoid a paste truncated by the process exiting mid-delivery. \
-                     The transcript is already saved to history; only its paste is skipped."
+                     The transcript is in history unless the settings keep none."
                 );
                 return;
             }

@@ -242,8 +242,24 @@ impl HistoryManager {
         &self.recordings_dir
     }
 
+    /// Whether the retention settings let a new, unstarred entry stay.
+    pub fn keeps_history(&self) -> bool {
+        Self::settings_keep_history(
+            crate::settings::get_recording_retention_period(&self.app_handle),
+            crate::settings::get_history_limit(&self.app_handle),
+        )
+    }
+
+    fn settings_keep_history(
+        retention_period: crate::settings::RecordingRetentionPeriod,
+        history_limit: usize,
+    ) -> bool {
+        retention_period != crate::settings::RecordingRetentionPeriod::PreserveLimit
+            || history_limit > 0
+    }
+
     /// Save a new history entry to the database.
-    /// The WAV file should already have been written to the recordings directory.
+    /// The WAV file can be missing when its write failed; the text is still kept.
     pub fn save_entry(
         &self,
         file_name: String,
@@ -290,6 +306,25 @@ impl HistoryManager {
             true,
             true,
         )
+    }
+
+    /// Star an entry whose text the delivery queue refused, so that cleanup
+    /// cannot remove the user's only copy. Fails when the row is gone.
+    pub fn star_entry(&self, id: i64) -> Result<()> {
+        let entry = Self::star_entry_with_conn(&self.get_connection()?, id)?;
+        if let Err(e) = (HistoryUpdatePayload::Updated { entry }).emit(&self.app_handle) {
+            error!("Failed to emit history-updated event: {}", e);
+        }
+        Ok(())
+    }
+
+    fn star_entry_with_conn(conn: &Connection, id: i64) -> Result<HistoryEntry> {
+        Ok(conn.query_row(
+            "UPDATE transcription_history SET saved = 1 WHERE id = ?1
+             RETURNING id, file_name, timestamp, saved, title, transcription_text, post_processed_text, post_process_prompt, post_process_requested, raw_requested",
+            params![id],
+            Self::map_history_entry,
+        )?)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -348,8 +383,13 @@ impl HistoryManager {
 
         debug!("Saved history entry with id {}", entry.id);
 
+        // The row is stored, so a cleanup failure must not report a failed
+        // save: the caller would then write the transcript a second time.
         let trimmed_ids = if cleanup {
-            self.cleanup_old_entries()?
+            self.cleanup_old_entries().unwrap_or_else(|e| {
+                error!("Failed to trim history after a save: {}", e);
+                Vec::new()
+            })
         } else {
             Vec::new()
         };
@@ -1307,6 +1347,36 @@ mod tests {
         // entries (timestamps 100 and 200).
         deleted_ids.sort_unstable();
         assert_eq!(deleted_ids, vec![1, 2]);
+    }
+
+    #[test]
+    fn starred_undelivered_entry_survives_cleanup() {
+        let conn = setup_conn();
+        let dir = tempfile::tempdir().expect("create temp recordings dir");
+        insert_entry(&conn, 100, "refused by the queue", None);
+
+        let entry = HistoryManager::star_entry_with_conn(&conn, 1).expect("star entry");
+        assert!(entry.saved);
+        HistoryManager::cleanup_old_entries_with_conn(
+            &conn,
+            dir.path(),
+            crate::settings::RecordingRetentionPeriod::PreserveLimit,
+            0,
+        )
+        .expect("run cleanup");
+
+        assert_eq!(row_count(&conn, 1), 1);
+        assert!(HistoryManager::star_entry_with_conn(&conn, 2).is_err());
+    }
+
+    #[test]
+    fn only_a_count_limit_of_zero_keeps_no_history() {
+        use crate::settings::RecordingRetentionPeriod::{Days3, Never, PreserveLimit};
+        assert!(!HistoryManager::settings_keep_history(PreserveLimit, 0));
+        assert!(HistoryManager::settings_keep_history(PreserveLimit, 1));
+        // The count limit has no effect in the other modes.
+        assert!(HistoryManager::settings_keep_history(Never, 0));
+        assert!(HistoryManager::settings_keep_history(Days3, 0));
     }
 
     #[test]
