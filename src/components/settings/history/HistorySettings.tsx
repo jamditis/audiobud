@@ -1,10 +1,4 @@
-import React, {
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
 import { Check, Copy, FolderOpen, RotateCcw, Star, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
@@ -16,14 +10,12 @@ import {
   type HistoryUpdatePayload,
 } from "@/bindings";
 import { historyEntryText } from "@/lib/history-entry-text";
-import { idsTrimmedByNextRecording } from "@/lib/history-trim";
 import {
   parakeetInputTooLongSeconds,
   recordingDurationLabel,
   isModelStillLoading,
   transcriptionTimeoutSeconds,
 } from "@/lib/transcription-error";
-import { useSettings } from "@/hooks/useSettings";
 import { formatDateTime } from "@/utils/dateFormat";
 import { AudioPlayer } from "../../ui/AudioPlayer";
 import { Button } from "../../ui/Button";
@@ -77,39 +69,35 @@ export const HistorySettings: React.FC = () => {
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
+  const [firstPageFailed, setFirstPageFailed] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const entriesRef = useRef<HistoryEntry[]>([]);
   const loadingRef = useRef(false);
-  const { getSetting } = useSettings();
-  const retentionPeriod: string =
-    getSetting("recording_retention_period") ?? "never";
-  const historyLimit = getSetting("history_limit") ?? 5;
-  // Time-based marks depend on the clock, so refresh it while the page is open.
-  const [nowSeconds, setNowSeconds] = useState(() =>
-    Math.floor(Date.now() / 1000),
-  );
-  useEffect(() => {
-    const timer = setInterval(
-      () => setNowSeconds(Math.floor(Date.now() / 1000)),
-      60_000,
-    );
-    return () => clearInterval(timer);
-  }, []);
+  const [trimmedIds, setTrimmedIds] = useState<Set<number>>(new Set());
+  const trimRequestRef = useRef(0);
 
   // Settings changes never delete history; the next recording does (#55).
   // Mark what it will remove so nobody loses an entry without warning (#76).
-  // The loaded pages run without gaps from the newest entry, so the marks on
-  // them match the full history; older pages get theirs as they load.
-  const trimmedIds = useMemo(
-    () =>
-      idsTrimmedByNextRecording(
-        entries,
-        retentionPeriod,
-        historyLimit,
-        nowSeconds,
-      ),
-    [entries, retentionPeriod, historyLimit, nowSeconds],
-  );
+  // The backend names the entries, with the selection its cleanup uses.
+  const refreshTrimmedIds = useCallback(async () => {
+    const request = ++trimRequestRef.current;
+    try {
+      const result = await commands.getHistoryTrimIds();
+      if (result.status !== "ok") throw result.error;
+      if (request === trimRequestRef.current) {
+        setTrimmedIds(new Set(result.data));
+      }
+    } catch (error) {
+      console.error("Failed to load history trim marks:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshTrimmedIds();
+    // Time-based retention passes with the clock and sends no event.
+    const timer = setInterval(refreshTrimmedIds, 60_000);
+    return () => clearInterval(timer);
+  }, [refreshTrimmedIds]);
 
   // Keep ref in sync for use in IntersectionObserver callback
   useEffect(() => {
@@ -135,8 +123,10 @@ export const HistorySettings: React.FC = () => {
         );
         setHasMore(has_more);
       }
+      if (isFirstPage) setFirstPageFailed(result.status !== "ok");
     } catch (error) {
       console.error("Failed to load history entries:", error);
+      if (isFirstPage) setFirstPageFailed(true);
     } finally {
       setLoading(false);
       loadingRef.current = false;
@@ -148,9 +138,19 @@ export const HistorySettings: React.FC = () => {
     loadPage();
   }, [loadPage]);
 
+  const isEmpty = entries.length === 0;
+
+  // A trim can remove every loaded entry while older saved ones remain. The
+  // empty list has no scroll sentinel, so load the first page again (#346).
+  // A failed load is not repeated here, or it would repeat without end.
+  useEffect(() => {
+    if (!loading && !firstPageFailed && hasMore && isEmpty) loadPage();
+  }, [loading, firstPageFailed, hasMore, isEmpty, loadPage]);
+
   // Infinite scroll via IntersectionObserver
   useEffect(() => {
-    if (loading) return;
+    // The sentinel renders only with a list, so attach again when one appears.
+    if (loading || isEmpty) return;
 
     const sentinel = sentinelRef.current;
     if (!sentinel || !hasMore) return;
@@ -170,14 +170,20 @@ export const HistorySettings: React.FC = () => {
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [loading, hasMore, loadPage]);
+  }, [loading, hasMore, isEmpty, loadPage]);
 
   // Listen for new entries added from the transcription pipeline
   useEffect(() => {
     const unlisten = events.historyUpdatePayload.listen((event) => {
       const payload: HistoryUpdatePayload = event.payload;
+      // Every action, "toggled" included, can change what the next trim takes.
+      refreshTrimmedIds();
       if (payload.action === "added") {
-        setEntries((prev) => [payload.entry, ...prev]);
+        // A first-page load during the save can already hold this row.
+        setEntries((prev) => [
+          payload.entry,
+          ...prev.filter((e) => e.id !== payload.entry.id),
+        ]);
       } else if (payload.action === "updated") {
         setEntries((prev) =>
           prev.map((e) => (e.id === payload.entry.id ? payload.entry : e)),
@@ -197,7 +203,7 @@ export const HistorySettings: React.FC = () => {
     return () => {
       unlisten.then((fn) => fn());
     };
-  }, []);
+  }, [refreshTrimmedIds]);
 
   const toggleSaved = async (id: number) => {
     // Optimistic update
@@ -283,7 +289,7 @@ export const HistorySettings: React.FC = () => {
         {t("settings.history.loading")}
       </div>
     );
-  } else if (entries.length === 0) {
+  } else if (isEmpty) {
     content = (
       <div className="px-4 py-3 text-center text-text/60">
         {t("settings.history.empty")}
