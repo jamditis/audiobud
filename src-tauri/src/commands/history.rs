@@ -22,6 +22,16 @@ pub async fn get_history_entries(
         .map_err(|e| e.to_string())
 }
 
+/// Ids of the entries that the next recording will remove.
+#[tauri::command]
+#[specta::specta]
+pub async fn get_history_trim_ids(
+    _app: AppHandle,
+    history_manager: State<'_, Arc<HistoryManager>>,
+) -> Result<Vec<i64>, String> {
+    history_manager.next_trim_ids().map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn toggle_history_entry_saved(
