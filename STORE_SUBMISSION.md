@@ -8,39 +8,61 @@ the current v0.4.4 package since August 3, 2026.
 
 Store listing: `https://apps.microsoft.com/detail/xpff8hfmd98gnd`.
 
-## v0.6.0 update submission
+## v0.6.7 update submission
 
-The Microsoft Store still serves v0.4.4. Submit a new Windows package after the
-v0.6.0 release candidate passes the remote Windows workflow. The macOS DMG does
-not go to Partner Center.
+Status on December 29, 2026: submitted at about 2:03 PM ET, and not live yet.
+Partner Center shows "Update in review", step 2 of 3, "Review of application: in
+process", with up to 3 business days for the review. The Microsoft Store still
+serves v0.4.4 until the certification passes.
+
+- Partner Center shows no submission ID for this EXE update. Product ID:
+  `f8dadf8b-6512-4707-a4d8-14eea2530bdf`. Package ID: `55846694`, the same ID
+  as in the 0.4.1 record below. Store ID: `XPFF8HFMD98GND`.
+- Package validation: not finished at the submission, after 52 minutes. The
+  malware and code sign checks were still running. The silent install, add or
+  remove programs entry, and bundleware checks showed "could not identify".
+  This validation is optional, and the update was submitted before it ended.
+- App type: `EXE`. Architecture: `x64`. Installer parameters: `/S`.
+- Immutable package URL:
+  `https://share.amditis.tech/audiobud/downloads/0.6.7/AudioBud_0.6.7_x64-setup.exe`.
+- SHA-256:
+  `06308893797074a32f6fadc928596da11e49db0efb567cf71229d5bf47b3182d`.
+- Size: 326,897,320 bytes.
+- Candidate tag: `v0.6.7-store-candidate-83853dfda8ad`.
+- Candidate commit: `83853dfda8ad19ad609c55b00eafa67a8d5d570c`. The GitHub
+  release v0.6.7 comes from the same commit.
+- Protected signing run:
+  `https://github.com/jamditis/audiobud/actions/runs/52575239888`.
+- The run passed the Store WebView2, Authenticode, packaged-PE, silent install,
+  update-probe, silent uninstall, SBOM, checksum, and provenance gates.
+- A full public HTTPS download from the immutable URL reproduced the same
+  SHA-256.
+- Not checked: a dictation, a restart, and a second dictation on a Windows
+  desktop. The clean Windows machine was the workflow runner.
+
+Experimental output targeting is off by default in this version. Windows can
+refuse to activate the selected window. If this occurs, AudioBud does not send
+input to a different window. The transcript stays available in history and
+clipboard when copying is enabled.
+
+## Steps for each update
 
 Do not upload or submit before all items below are complete:
 
-1. Commit and push the reviewed v0.6.0 source after explicit approval.
-2. Build the Store candidate through the protected release workflow.
-3. Verify Authenticode, packaged files, silent install, launch, update probe,
+1. Build the Store candidate from the reviewed commit through the protected
+   release workflow.
+2. Verify Authenticode, packaged files, silent install, launch, update probe,
    silent uninstall, checksums, the SBOM, and provenance on clean Windows.
-4. Host the exact `AudioBud_<version>_x64-setup.exe` candidate at an immutable,
+3. Host the exact `AudioBud_<version>_x64-setup.exe` candidate at an immutable,
    versioned HTTPS URL. Do not use `/latest`, an expiring Actions URL, or bytes
    that can change behind the URL.
-5. Download the hosted file and confirm that its SHA-256 equals the tested
+4. Download the hosted file and confirm that its SHA-256 equals the tested
    candidate.
-6. Enter the package URL and release text in Partner Center, then save the draft
+5. Enter the package URL and release text in Partner Center, then save the draft
    for final review.
-7. Submit only after the separate publication approval.
-
-Use this Windows Store "What's new" draft:
-
-> AudioBud 0.6.0 improves shortcut startup, settings saves, audio recovery,
-> transcript delivery, and release verification. Windows x64 keeps the signed
-> in-app update channel. This update also includes smaller binaries and clearer
-> error recovery. Experimental output targeting is off by default. Windows can
-> refuse to activate the selected window. If this occurs, AudioBud does not send
-> input to a different window. The transcript stays available in history and
-> clipboard when copying is enabled.
-
-The final Partner Center record must capture the submission ID, hosted URL,
-SHA-256, workflow run, commit, validation result, and certification result.
+6. Submit only after the separate publication approval.
+7. Record the submission ID if Partner Center shows one, hosted URL, SHA-256, workflow run, commit,
+   validation result, and certification result here.
 
 ## Submitted app setup
 
