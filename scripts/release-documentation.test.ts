@@ -116,11 +116,14 @@ describe("release documentation", () => {
     expect(macBaseline).toContain("503 Rust library tests");
   });
 
-  it("keeps the Store update plan accurate before Partner Center submission", () => {
+  it("keeps the Store update record and its submission steps", () => {
     const store = compact(read("STORE_SUBMISSION.md"));
 
-    expect(store).toContain("## v0.6.0 update submission");
+    expect(store).toContain("## v0.6.7 update submission");
     expect(store).toContain("Microsoft Store still serves v0.4.4");
+    expect(store).toContain(
+      "06308893797074a32f6fadc928596da11e49db0efb567cf71229d5bf47b3182d",
+    );
     expect(store).toContain("immutable, versioned HTTPS URL");
     expect(store).toContain("Do not upload or submit before");
     expect(store).toContain("AudioBud_<version>_x64-setup.exe");

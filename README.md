@@ -33,8 +33,8 @@ tests pass. No Intel Mac build is planned for v0.6.0.
 AudioBud v0.4.4 is approved and available in the
 [Microsoft Store](https://apps.microsoft.com/detail/xpff8hfmd98gnd). The Store
 now delivers the current signed NSIS package, and new Store installs join
-AudioBud's signed update feed. The Microsoft Store still serves v0.4.4 until a
-separate v0.6.0 Partner Center update is tested, submitted, and accepted.
+AudioBud's signed update feed. The Microsoft Store still serves v0.4.4 until the
+v0.6.7 Partner Center update is accepted.
 
 Direct GitHub release installers remain available for portable installs, deployment tooling, and users who cannot access the Store listing. Beginning with v0.4.0, Windows release installers are signed and timestamped through Microsoft Artifact Signing. The signature identifies Joseph Amditis as the publisher. SmartScreen can still show a reputation warning for direct downloads while a new release builds reputation.
 
