@@ -780,14 +780,6 @@ Section Install
     Call RemoveSupersededFixedRuntimes
   !endif
 
-  ; An update must not keep app files that this version no longer ships. The
-  ; uninstaller does not know them and would leave the install directory behind.
-  ; User data is never in resources. The check protects a folder of the same
-  ; name when AudioBud is not installed here yet.
-  ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
-    RMDir /r "$INSTDIR\resources"
-  ${EndIf}
-
   ; Copy main executable
   File "${MAINBINARYSRCPATH}"
 
@@ -826,6 +818,14 @@ Section Install
   {{#each resources}}
     File /a "/oname={{this.[1]}}" "{{no-escape @key}}"
   {{/each}}
+
+  ; Remove the bundled files that public versions up to 0.6.5 installed and this
+  ; version no longer has. The uninstaller does not know them, so they would keep
+  ; the install directory after an update (#370). Add a file here when a release
+  ; stops bundling it. Never delete a directory here.
+  Delete "$INSTDIR\resources\handy.png"
+  Delete "$INSTDIR\resources\recording.png"
+  Delete "$INSTDIR\resources\transcribing.png"
 
   !if "${INSTALLWEBVIEW2MODE}" == ""
     ; Microsoft requires both AppContainer groups to read fixed runtime 120+
