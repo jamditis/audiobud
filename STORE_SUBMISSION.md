@@ -61,8 +61,10 @@ Do not upload or submit before all items below are complete:
 5. Enter the package URL and release text in Partner Center, then save the draft
    for final review.
 6. Submit only after the separate publication approval.
-7. Record the submission ID if Partner Center shows one, hosted URL, SHA-256, workflow run, commit,
-   validation result, and certification result here.
+
+After the submission, record the submission ID if Partner Center shows one, the
+hosted URL, SHA-256, workflow run, commit, validation result, and certification
+result in this file.
 
 ## Submitted app setup
 
