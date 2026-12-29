@@ -8,11 +8,60 @@ AudioBud is a detached fork of [Handy](https://github.com/cjpais/Handy) by CJ Pa
 restate Handy's own history. AudioBud versions independently of Handy, starting at
 `0.1.0`. Windows releases are code-signed beginning with `0.4.0`.
 
-## 0.6.0 - Unreleased
+## 0.6.6 - 2026-12-29
 
-A macOS and reliability release candidate. AudioBud is preparing a signed and
-notarized DMG for Apple Silicon Macs running macOS 11 or later. The candidate
-also reduces startup races and failure leaks in permissions, shortcuts,
+A Windows reliability release. It protects dictations from loss and makes the
+History page show what is really saved. No macOS download is included.
+
+### Added
+
+- The History page marks the entries that the next recording will remove
+  (#345, #364).
+- New built-in post-processing prompts appear after an upgrade (#337).
+- A warning explains Whisper CPU mode on processors without FMA3 (#343).
+
+### Changed
+
+- Post-processing is skipped when a recording has no speech, and animations
+  follow the reduced motion setting (#330).
+- History cleanup stays inside the recordings folder and reports files that it
+  could not remove (#329).
+
+### Fixed
+
+- A transcript is saved to history before AudioBud sends it to another app, so
+  a quit or a failed paste cannot take the only copy (#300, #363).
+- The History page shows every saved entry after a cleanup empties the loaded
+  list (#346, #364).
+- The cleanup marks match the entries that are removed, also when recordings
+  have the same time (#347, #364).
+- A transcription unloads only the engine that it loaded, so it cannot remove
+  the engine of another request (#252, #362).
+- A slow model load no longer counts as a transcription timeout (#342).
+- A Whisper model path that Whisper cannot read shows an error instead of a
+  crash (#341).
+- Parakeet recovers from repeated letters and words (#335).
+
+### Removed
+
+- Removed unmaintained Linux application backends and bundles, Nix packaging,
+  generated Nix dependency files, and the Nix installation hook. Windows and
+  Apple Silicon macOS work are retained. Existing users should read
+  [platform support](docs/platform-support.md) before updating source revisions.
+
+## 0.6.5 - 2026-10-21
+
+A Windows security release based on 0.6.0.
+
+### Security
+
+- The self-contained Windows installer uses WebView2 155.0.4283.62.
+
+## 0.6.0 - 2026-09-01
+
+A reliability release for Windows x64, with the preparation for a signed and
+notarized DMG for Apple Silicon Macs running macOS 11 or later. The DMG was not
+published. The release also reduces startup races and failure leaks in permissions, shortcuts,
 settings, audio, transcription, and transcript delivery. Windows x64 remains
 supported.
 
@@ -28,11 +77,6 @@ supported.
   each other or leave the interface ahead of the saved value.
 
 ### Changed
-
-- Removed unmaintained Linux application backends and bundles, Nix packaging,
-  generated Nix dependency files, and the Nix installation hook. Windows and
-  Apple Silicon macOS work are retained. Existing users should read
-  [platform support](docs/platform-support.md) before updating source revisions.
 
 - Experimental output targeting is Windows-only and off by default. Windows
   can refuse to activate the selected window. If this occurs, AudioBud does not
