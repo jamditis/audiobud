@@ -69,6 +69,7 @@ export const HistorySettings: React.FC = () => {
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
+  const [firstPageFailed, setFirstPageFailed] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const entriesRef = useRef<HistoryEntry[]>([]);
   const loadingRef = useRef(false);
@@ -82,7 +83,8 @@ export const HistorySettings: React.FC = () => {
     const request = ++trimRequestRef.current;
     try {
       const result = await commands.getHistoryTrimIds();
-      if (result.status === "ok" && request === trimRequestRef.current) {
+      if (result.status !== "ok") throw result.error;
+      if (request === trimRequestRef.current) {
         setTrimmedIds(new Set(result.data));
       }
     } catch (error) {
@@ -120,12 +122,11 @@ export const HistorySettings: React.FC = () => {
           isFirstPage ? newEntries : [...prev, ...newEntries],
         );
         setHasMore(has_more);
-      } else if (isFirstPage) {
-        setHasMore(false);
       }
+      if (isFirstPage) setFirstPageFailed(result.status !== "ok");
     } catch (error) {
       console.error("Failed to load history entries:", error);
-      if (isFirstPage) setHasMore(false);
+      if (isFirstPage) setFirstPageFailed(true);
     } finally {
       setLoading(false);
       loadingRef.current = false;
@@ -137,15 +138,19 @@ export const HistorySettings: React.FC = () => {
     loadPage();
   }, [loadPage]);
 
+  const isEmpty = entries.length === 0;
+
   // A trim can remove every loaded entry while older saved ones remain. The
   // empty list has no scroll sentinel, so load the first page again (#346).
+  // A failed load is not repeated here, or it would repeat without end.
   useEffect(() => {
-    if (!loading && hasMore && entries.length === 0) loadPage();
-  }, [loading, hasMore, entries.length, loadPage]);
+    if (!loading && !firstPageFailed && hasMore && isEmpty) loadPage();
+  }, [loading, firstPageFailed, hasMore, isEmpty, loadPage]);
 
   // Infinite scroll via IntersectionObserver
   useEffect(() => {
-    if (loading) return;
+    // The sentinel renders only with a list, so attach again when one appears.
+    if (loading || isEmpty) return;
 
     const sentinel = sentinelRef.current;
     if (!sentinel || !hasMore) return;
@@ -165,7 +170,7 @@ export const HistorySettings: React.FC = () => {
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [loading, hasMore, loadPage]);
+  }, [loading, hasMore, isEmpty, loadPage]);
 
   // Listen for new entries added from the transcription pipeline
   useEffect(() => {
@@ -174,7 +179,11 @@ export const HistorySettings: React.FC = () => {
       // Every action, "toggled" included, can change what the next trim takes.
       refreshTrimmedIds();
       if (payload.action === "added") {
-        setEntries((prev) => [payload.entry, ...prev]);
+        // A first-page load during the save can already hold this row.
+        setEntries((prev) => [
+          payload.entry,
+          ...prev.filter((e) => e.id !== payload.entry.id),
+        ]);
       } else if (payload.action === "updated") {
         setEntries((prev) =>
           prev.map((e) => (e.id === payload.entry.id ? payload.entry : e)),
@@ -280,7 +289,7 @@ export const HistorySettings: React.FC = () => {
         {t("settings.history.loading")}
       </div>
     );
-  } else if (entries.length === 0) {
+  } else if (isEmpty) {
     content = (
       <div className="px-4 py-3 text-center text-text/60">
         {t("settings.history.empty")}
