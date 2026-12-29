@@ -780,6 +780,14 @@ Section Install
     Call RemoveSupersededFixedRuntimes
   !endif
 
+  ; An update must not keep app files that this version no longer ships. The
+  ; uninstaller does not know them and would leave the install directory behind.
+  ; User data is never in resources. The check protects a folder of the same
+  ; name when AudioBud is not installed here yet.
+  ${If} ${FileExists} "$INSTDIR\${MAINBINARYNAME}.exe"
+    RMDir /r "$INSTDIR\resources"
+  ${EndIf}
+
   ; Copy main executable
   File "${MAINBINARYSRCPATH}"
 
