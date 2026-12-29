@@ -8,7 +8,7 @@ AudioBud is a detached fork of [Handy](https://github.com/cjpais/Handy) by CJ Pa
 restate Handy's own history. AudioBud versions independently of Handy, starting at
 `0.1.0`. Windows releases are code-signed beginning with `0.4.0`.
 
-## 0.6.6 - 2026-12-29
+## 0.6.7 - 2026-12-29
 
 A Windows reliability release. It protects dictations from loss and makes the
 History page show what is really saved. No macOS download is included.
@@ -41,6 +41,8 @@ History page show what is really saved. No macOS download is included.
 - A Whisper model path that Whisper cannot read shows an error instead of a
   crash (#341).
 - Parakeet recovers from repeated letters and words (#335).
+- An update removes app files that the new version no longer has, so uninstalling
+  leaves nothing in the app folder (#370).
 
 ### Removed
 

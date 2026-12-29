@@ -1,4 +1,4 @@
-# AudioBud v0.6.6 release notes
+# AudioBud v0.6.7 release notes
 
 This Windows release protects your dictations from loss and makes the History
 page show what is really saved.
@@ -15,6 +15,7 @@ page show what is really saved.
 - **A transcription no longer unloads a model that another one is using.**
 - **A slow model load is no longer reported as a failed transcription.**
 - **Parakeet recovers better from repeated letters and words.**
+- **Uninstalling after an update leaves nothing in the app folder.**
 
 ## What is new
 
@@ -24,9 +25,9 @@ page show what is really saved.
 
 ## Download
 
-- `AudioBud_0.6.6_x64-setup.exe` is the normal installer.
-- `AudioBud_0.6.6_x64_en-US.msi` is the MSI installer.
-- `AudioBud_0.6.6_x64-portable-webview-setup.exe` includes its own WebView2
+- `AudioBud_0.6.7_x64-setup.exe` is the normal installer.
+- `AudioBud_0.6.7_x64_en-US.msi` is the MSI installer.
+- `AudioBud_0.6.7_x64-portable-webview-setup.exe` includes its own WebView2
   runtime.
 
 All installers are signed, and `SHA256SUMS.txt` lists their checksums. If you
