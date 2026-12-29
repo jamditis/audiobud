@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 const read = (path: string) => readFileSync(path, "utf8");
 const compact = (value: string) => value.replace(/\s+/g, " ");
 
-describe("public release state before v0.6.0 publication", () => {
+describe("public release state before macOS publication", () => {
   test("labels macOS as a candidate and keeps current downloads on Windows", () => {
     const home = compact(read("docs/index.html"));
     const readme = compact(read("README.md"));
@@ -22,12 +22,5 @@ describe("public release state before v0.6.0 publication", () => {
       /<h3>v0\.6\.0<\/h3> <span class="status-pill status-in-progress">candidate<\/span>/,
     );
     expect(roadmap).not.toContain("releases/tag/v0.6.0");
-  });
-
-  test("keeps patch notes and the changelog in draft state", () => {
-    expect(read("CHANGELOG.md")).toContain("## 0.6.0 - Unreleased");
-    expect(read("RELEASE_NOTES.md")).toContain(
-      "Status: draft. AudioBud v0.6.0 is not published yet.",
-    );
   });
 });

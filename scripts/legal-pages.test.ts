@@ -1181,7 +1181,7 @@ describe("AudioBud public policy pages", () => {
       /<h3>v0\.6\.0<\/h3> <span class="status-pill status-in-progress">candidate<\/span>/,
     );
     expect(roadmap).not.toContain("releases/tag/v0.6.0");
-    expect(roadmap).toContain("blob/main/RELEASE_NOTES.md");
+    expect(roadmap).toContain("blob/main/CHANGELOG.md");
     expect(roadmap).toContain("Apple Silicon");
     expect(roadmap).toContain("signed and notarized macOS DMG");
   });

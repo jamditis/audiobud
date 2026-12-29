@@ -30,7 +30,9 @@ describe("signed macOS release workflow", () => {
     expect(macOS).toContain("group: release-macos");
     expect(macOS).toContain("attestations: write");
     expect(macOS).toContain("contents: read");
-    expect(macOS).toContain("inputs.store_candidate != true");
+    expect(macOS).toContain(
+      "if: ${{ inputs.store_candidate != true && github.ref == 'refs/heads/main' }}",
+    );
     const windows = jobBlock("build-windows");
     expect(windows).toContain("group: release-windows");
     expect(workflow).toMatch(
@@ -190,9 +192,9 @@ describe("signed macOS release workflow", () => {
     expect(generateSbom).toBeGreaterThan(verify);
   });
 
-  test("names, checksums, inventories, attests, and uploads the macOS artifact", () => {
+  test("keeps macOS artifact checks and publishes only Windows files from a tag", () => {
     const macOS = jobBlock("build-macos");
-    const publish = jobBlock("publish-macos-release");
+    const publish = jobBlock("attach-updater-evidence");
 
     expect(macOS).toContain("AudioBud_${VERSION}_macos_aarch64.dmg");
     expect(macOS).toContain("SHA256SUMS-macos.txt");
@@ -208,7 +210,7 @@ describe("signed macOS release workflow", () => {
     );
 
     expect(publish).toContain(
-      "needs: [build-windows, verify-updater-candidate, build-macos]",
+      "needs: [build-windows, verify-updater-candidate]",
     );
     expect(publish).toContain(
       "uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
@@ -217,6 +219,8 @@ describe("signed macOS release workflow", () => {
     expect(publish).toContain("--clobber");
     expect(publish).toContain("isDraft");
     expect(publish).toContain("targetCommitish");
+    expect(publish).toContain('"$EVIDENCE" --clobber');
+    expect(publish).not.toContain("macos");
   });
 
   test("rejects macOS SBOM file records with placeholder checksums", () => {
