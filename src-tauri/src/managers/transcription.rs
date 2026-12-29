@@ -863,7 +863,14 @@ impl TranscriptionManager {
                     // its watchdog fired). Restoring then would clobber the
                     // current engine or resurrect an unloaded one, so the
                     // stale engine is dropped instead (issue #58).
-                    if !self.engine.try_restore(engine, taken_generation) {
+                    if self.engine.try_restore(engine, taken_generation) {
+                        // Only the engine this call used may be unloaded
+                        // here. After a refused restore, the slot can hold
+                        // an engine that another request just loaded (#252).
+                        if inner_result.is_ok() {
+                            self.maybe_unload_immediately("transcription");
+                        }
+                    } else {
                         warn!(
                             "Engine slot changed while a transcription was running; \
                              dropping the stale engine instead of restoring it"
@@ -965,8 +972,6 @@ impl TranscriptionManager {
         } else {
             info!("Transcription result: {}", final_result);
         }
-
-        self.maybe_unload_immediately("transcription");
 
         Ok(TranscribedText {
             text: final_result,
