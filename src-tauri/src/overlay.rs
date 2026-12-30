@@ -413,8 +413,14 @@ fn build_recording_overlay(app_handle: &AppHandle) -> Result<(), String> {
     .focused(false)
     .visible(false);
 
-    // Transparency is private-API territory on macOS; the App Store lane
-    // builds without it and renders an opaque overlay instead.
+    // Transparency is private-API territory on macOS. The App Store lane
+    // builds without it, so the page paints an opaque background and
+    // apply_public_window_behaviors clips the window to the pill.
+    #[cfg(all(target_os = "macos", not(feature = "overlay-panel")))]
+    {
+        builder = builder
+            .initialization_script("document.documentElement.classList.add('opaque-window')");
+    }
     #[cfg(any(not(target_os = "macos"), feature = "overlay-panel"))]
     {
         builder = builder.transparent(true);
@@ -475,13 +481,16 @@ fn build_recording_overlay(app_handle: &AppHandle) -> Result<(), String> {
 
 /// Public-API window behaviors the panel path gets for free: the overlay
 /// never activates AudioBud (so foreground delivery cannot paste into us),
-/// and it stays visible on every Space and above full-screen apps. These
-/// selectors are public AppKit and safe for App Store distribution.
+/// and it stays visible on every Space and above full-screen apps. It also
+/// clips the opaque webview to the rounded pill. These selectors are public
+/// AppKit and safe for App Store distribution.
 ///
 /// Do not invent an NSWindow activation-behavior setter. That message is not
 /// on NSWindow, and sending it from the AppKit run loop aborts the process.
 #[cfg(all(target_os = "macos", not(feature = "overlay-panel")))]
 fn apply_public_window_behaviors(window: &tauri::WebviewWindow) -> Result<(), String> {
+    use objc2::runtime::AnyObject;
+
     /// NSWindowCollectionBehaviorCanJoinAllSpaces.
     const CAN_JOIN_ALL_SPACES: usize = 1 << 0;
     /// NSWindowCollectionBehaviorFullScreenAuxiliary.
@@ -490,11 +499,13 @@ fn apply_public_window_behaviors(window: &tauri::WebviewWindow) -> Result<(), St
     const NONACTIVATING_PANEL: usize = 1 << 7;
     /// NSStatusWindowLevel.
     const STATUS_WINDOW_LEVEL: isize = 25;
+    /// The border-radius of `.recording-overlay` in RecordingOverlay.css.
+    const PILL_CORNER_RADIUS: f64 = 18.0;
 
     let ns_window = window
         .ns_window()
         .map_err(|error| format!("Failed to get the overlay NSWindow: {error}"))?
-        as *mut objc2::runtime::AnyObject;
+        as *mut AnyObject;
 
     unsafe {
         let _: () = objc2::msg_send![
@@ -504,6 +515,16 @@ fn apply_public_window_behaviors(window: &tauri::WebviewWindow) -> Result<(), St
         let mask: usize = objc2::msg_send![ns_window, styleMask];
         let _: () = objc2::msg_send![ns_window, setStyleMask: mask | NONACTIVATING_PANEL];
         let _: () = objc2::msg_send![ns_window, setLevel: STATUS_WINDOW_LEVEL];
+
+        let clear: *mut AnyObject = objc2::msg_send![objc2::class!(NSColor), clearColor];
+        let _: () = objc2::msg_send![ns_window, setBackgroundColor: clear];
+        let _: () = objc2::msg_send![ns_window, setOpaque: false];
+        let _: () = objc2::msg_send![ns_window, setHasShadow: false];
+        let content_view: *mut AnyObject = objc2::msg_send![ns_window, contentView];
+        let _: () = objc2::msg_send![content_view, setWantsLayer: true];
+        let layer: *mut AnyObject = objc2::msg_send![content_view, layer];
+        let _: () = objc2::msg_send![layer, setCornerRadius: PILL_CORNER_RADIUS];
+        let _: () = objc2::msg_send![layer, setMasksToBounds: true];
     }
 
     Ok(())
