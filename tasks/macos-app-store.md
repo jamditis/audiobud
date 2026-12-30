@@ -156,8 +156,13 @@ xcodebuild -license` still required). MAS signing does not use local
   validation.
 - Apple validation: refused the first build 6 package on December 30 (error
   90255, one file that only its owner could read). The package above has the same
-  app with corrected file modes. It is not validated yet.
-- Upload and App Store Connect: not started.
+  app with corrected file modes. It passed validation and was uploaded on
+  December 30 (delivery `87597686-ca57-4d2a-bf67-ea2867b628f7`, state VALID).
+- App Store Connect: the version record is 0.6.7 with build 6, the review notes
+  and the screen recording. The release setting is AFTER_APPROVAL.
+- Not submitted. Apple blocks the submission until two compliance forms on the
+  app record are answered: one on security and one on AI-generated content, by
+  the names in the error codes. Joe answers them.
 
 ### Open points before the reply
 
