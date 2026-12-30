@@ -729,7 +729,8 @@
         "whisper": {
           "title": "Whisper.cpp",
           "description": "Wydajne lokalne wykonywanie modelu Whisper od OpenAI",
-          "details": "AudioBud może też transkrybować za pomocą Whisper.cpp, z akceleracją na GPU. Podziękowania dla Georgi Gerganova i współtwórców."
+          "details": "AudioBud może też transkrybować za pomocą Whisper.cpp, z akceleracją na GPU. Podziękowania dla Georgi Gerganova i współtwórców.",
+          "license": "OpenAI Whisper (licencja MIT)"
         }
       },
       "guide": {

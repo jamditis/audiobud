@@ -721,7 +721,8 @@
         "whisper": {
           "title": "Whisper.cpp",
           "description": "OpenAI'nin Whisper modelinin yüksek performanslı yerel çıkarımı",
-          "details": "AudioBud, GPU üzerinde hızlandırılan Whisper.cpp ile de transkripsiyon yapabilir. Georgi Gerganov'a ve katkıda bulunanlara teşekkürler."
+          "details": "AudioBud, GPU üzerinde hızlandırılan Whisper.cpp ile de transkripsiyon yapabilir. Georgi Gerganov'a ve katkıda bulunanlara teşekkürler.",
+          "license": "OpenAI Whisper (MIT Lisansı)"
         }
       },
       "guide": {

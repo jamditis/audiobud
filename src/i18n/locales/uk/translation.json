@@ -729,7 +729,8 @@
         "whisper": {
           "title": "Whisper.cpp",
           "description": "Високопродуктивний локальний інференс моделі Whisper від OpenAI",
-          "details": "AudioBud також може транскрибувати за допомогою Whisper.cpp із прискоренням на GPU. Дякуємо Георгію Герганову та контриб'юторам."
+          "details": "AudioBud також може транскрибувати за допомогою Whisper.cpp із прискоренням на GPU. Дякуємо Георгію Герганову та контриб'юторам.",
+          "license": "OpenAI Whisper (ліцензія MIT)"
         }
       },
       "guide": {

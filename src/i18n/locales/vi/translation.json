@@ -721,7 +721,8 @@
         "whisper": {
           "title": "Whisper.cpp",
           "description": "Suy luận cục bộ hiệu năng cao cho mô hình Whisper của OpenAI",
-          "details": "AudioBud cũng có thể chuyển đổi bằng Whisper.cpp, được tăng tốc trên GPU. Cảm ơn Georgi Gerganov và những người đóng góp."
+          "details": "AudioBud cũng có thể chuyển đổi bằng Whisper.cpp, được tăng tốc trên GPU. Cảm ơn Georgi Gerganov và những người đóng góp.",
+          "license": "OpenAI Whisper (Giấy phép MIT)"
         }
       },
       "guide": {

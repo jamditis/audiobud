@@ -725,7 +725,8 @@
         "whisper": {
           "title": "Whisper.cpp",
           "description": "הסקה מקומית בביצועים גבוהים של מודל Whisper של OpenAI",
-          "details": "AudioBud יכול לתמלל גם עם Whisper.cpp, בהאצת GPU. תודה ל-Georgi Gerganov ולתורמים."
+          "details": "AudioBud יכול לתמלל גם עם Whisper.cpp, בהאצת GPU. תודה ל-Georgi Gerganov ולתורמים.",
+          "license": "OpenAI Whisper (רישיון MIT)"
         }
       },
       "guide": {

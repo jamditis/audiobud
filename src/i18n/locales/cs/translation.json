@@ -725,7 +725,8 @@
         "whisper": {
           "title": "Whisper.cpp",
           "description": "Vysoce výkonná lokální inference modelu Whisper od OpenAI",
-          "details": "AudioBud umí přepisovat i pomocí Whisper.cpp s akcelerací na GPU. Díky Georgimu Gerganovovi a přispěvatelům."
+          "details": "AudioBud umí přepisovat i pomocí Whisper.cpp s akcelerací na GPU. Díky Georgimu Gerganovovi a přispěvatelům.",
+          "license": "OpenAI Whisper (licence MIT)"
         }
       },
       "guide": {
