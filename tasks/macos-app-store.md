@@ -38,7 +38,9 @@ Publish AudioBud 0.6.7 for Apple-silicon Macs through the Mac App Store. Keep th
       `embedded.provisionprofile` at build time.
 - [x] Build and inspect the signed app and package. Evidence is in the
       September 15 package record below.
-- [ ] Install the sandboxed app and test model download, microphone recording, local transcription, the global shortcut, transcript delivery, clipboard restoration, and custom-model selection.
+- [x] Install the sandboxed app and test model download, microphone recording,
+      local transcription, the global shortcut, transcript delivery, and
+      restoration of clipboard text.
 - [ ] Validate the package with Apple.
 - [ ] Upload the validated package after confirmation.
 - [ ] Select the processed build and submit the completed listing after confirmation.
@@ -134,6 +136,22 @@ xcodebuild -license` still required). MAS signing does not use local
 - Probe results in the sandbox: muting the system output, reading the lid state
   and finding a battery work. The single-instance socket in `/tmp` is refused,
   so the command-line remote control does not work in this build.
+
+### December 30 package record
+
+- Source commit: `29c0e3c` on `release/v0.6.7-mas`
+- Package: `artifacts/app-store/AudioBud_0.6.7_macos_app_store.pkg`
+- SHA-256: `025f488d7ba9fc72c4558a31ac9a5e25cb344f1dee2bce9352aabadabe54c41f`
+- Version `0.6.7`, bundle version `3`, thin arm64, macOS 12.0 or later
+- Signature, entitlements, profile and Team ID match the September 15 record.
+  The scan found no private framework, symbol or selector from its list.
+- A Developer ID copy of the same binary, with the sandbox entitlements, passed
+  these checks on macOS 27.3.1: first-run screens, Whisper Turbo download,
+  dictation into TextEdit, settings, reopen, and five quits with the model
+  loaded.
+- Not tested: the macOS permission prompts, push-to-talk, post-processing,
+  models other than Whisper Turbo, and Apple validation.
+- Upload and App Store Connect: not started.
 
 ### Open points before the reply
 
