@@ -41,9 +41,9 @@ Publish AudioBud 0.6.7 for Apple-silicon Macs through the Mac App Store. Keep th
 - [x] Install the sandboxed app and test model download, microphone recording,
       local transcription, the global shortcut, transcript delivery, and
       restoration of clipboard text.
-- [ ] Validate the package with Apple.
-- [ ] Upload the validated package after confirmation.
-- [ ] Select the processed build and submit the completed listing after confirmation.
+- [x] Validate the package with Apple.
+- [x] Upload the validated package after confirmation.
+- [x] Select the processed build and submit the completed listing after confirmation.
 
 ## Review record
 
@@ -160,9 +160,11 @@ xcodebuild -license` still required). MAS signing does not use local
   December 30 (delivery `87597686-ca57-4d2a-bf67-ea2867b628f7`, state VALID).
 - App Store Connect: the version record is 0.6.7 with build 6, the review notes
   and the screen recording. The release setting is AFTER_APPROVAL.
-- Not submitted. Apple blocks the submission until two compliance forms on the
-  app record are answered: one on security and one on AI-generated content, by
-  the names in the error codes. Joe answers them.
+- Mainland China is off in the availability, by Joe's decision. Apple asks for
+  two compliance declarations before an app can be offered there. The other 174
+  territories are on.
+- Submitted for review on December 30, 2026 at 5:06 PM ET. State:
+  WAITING_FOR_REVIEW.
 
 ### Open points before the reply
 
