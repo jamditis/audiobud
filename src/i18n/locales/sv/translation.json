@@ -117,11 +117,13 @@
       "description": "AudioBud behöver ett par behörigheter för att fungera korrekt.",
       "microphone": {
         "title": "Mikrofonåtkomst",
-        "description": "Krävs för att höra din röst för transkription."
+        "description": "Krävs för att höra din röst för transkription.",
+        "settingsHelp": "Om macOS inte frågar slår du på AudioBud i inställningsfönstret som öppnas."
       },
       "accessibility": {
         "title": "Hjälpmedelsåtkomst",
-        "description": "Krävs för att skriva transkriberad text i dina program."
+        "description": "Krävs för att skriva transkriberad text i dina program.",
+        "settingsHelp": "Slå på AudioBud i Systeminställningar. Om det inte finns i listan klickar du på + och väljer AudioBud."
       },
       "grant": "Bevilja behörighet",
       "granted": "Beviljad",

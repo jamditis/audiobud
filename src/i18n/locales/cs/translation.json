@@ -117,11 +117,13 @@
       "description": "AudioBud potřebuje několik oprávnění pro správné fungování.",
       "microphone": {
         "title": "Přístup k mikrofonu",
-        "description": "Potřebný pro zachycení vašeho hlasu k přepisu."
+        "description": "Potřebný pro zachycení vašeho hlasu k přepisu.",
+        "settingsHelp": "Pokud se macOS nezeptá, zapněte AudioBud v okně nastavení, které se otevře."
       },
       "accessibility": {
         "title": "Přístup k usnadnění",
-        "description": "Potřebný pro psaní přepsaného textu do vašich aplikací."
+        "description": "Potřebný pro psaní přepsaného textu do vašich aplikací.",
+        "settingsHelp": "V Nastavení systému zapněte AudioBud. Pokud není v seznamu, klikněte na + a vyberte AudioBud."
       },
       "grant": "Udělit oprávnění",
       "granted": "Uděleno",

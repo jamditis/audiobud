@@ -13,17 +13,7 @@ export async function checkMacOSAccessibilityPermission(): Promise<boolean> {
   return permissions.checkAccessibilityPermission();
 }
 
-export async function requestMacOSAccessibilityPermission(): Promise<void> {
-  const permissions = await loadMacOSPermissions();
-  await permissions.requestAccessibilityPermission();
-}
-
 export async function checkMacOSMicrophonePermission(): Promise<boolean> {
   const permissions = await loadMacOSPermissions();
   return permissions.checkMicrophonePermission();
-}
-
-export async function requestMacOSMicrophonePermission(): Promise<void> {
-  const permissions = await loadMacOSPermissions();
-  await permissions.requestMicrophonePermission();
 }

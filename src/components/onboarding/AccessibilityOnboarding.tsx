@@ -119,6 +119,9 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
                 </h3>
                 <p className="text-sm text-text/60 mb-3">
                   {t("onboarding.permissions.microphone.description")}
+                  {isMacOS && permissions.microphone !== "granted" && (
+                    <> {t("onboarding.permissions.microphone.settingsHelp")}</>
+                  )}
                 </p>
                 {permissions.microphone === "granted" ? (
                   <div className="flex items-center gap-2 text-emerald-400 text-sm">
@@ -158,6 +161,12 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
                 </h3>
                 <p className="text-sm text-text/60 mb-3">
                   {t("onboarding.permissions.accessibility.description")}
+                  {permissions.accessibility !== "granted" && (
+                    <>
+                      {" "}
+                      {t("onboarding.permissions.accessibility.settingsHelp")}
+                    </>
+                  )}
                 </p>
                 {permissions.accessibility === "granted" ? (
                   <div className="flex items-center gap-2 text-emerald-400 text-sm">
@@ -174,7 +183,7 @@ const AccessibilityOnboarding: React.FC<AccessibilityOnboardingProps> = ({
                     onClick={handleGrantAccessibility}
                     className="px-4 py-2 rounded-lg bg-logo-primary hover:bg-logo-primary/90 text-white text-sm font-medium transition-colors"
                   >
-                    {t("onboarding.permissions.grant")}
+                    {t("accessibility.openSettings")}
                   </button>
                 )}
               </div>
