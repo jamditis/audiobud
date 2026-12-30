@@ -556,17 +556,21 @@ fn build_recording_overlay(app_handle: &AppHandle) -> Result<(), String> {
 
 /// Public-API window behaviors the panel path gets for free: the overlay
 /// never activates AudioBud (so foreground delivery cannot paste into us),
-/// and it stays visible on every Space and above full-screen apps. Both
+/// and it stays visible on every Space and above full-screen apps. These
 /// selectors are public AppKit and safe for App Store distribution.
+///
+/// Do not invent an NSWindow activation-behavior setter. That message is not
+/// on NSWindow, and sending it from the AppKit run loop aborts the process.
 #[cfg(all(target_os = "macos", not(feature = "overlay-panel")))]
 fn apply_public_window_behaviors(window: &tauri::WebviewWindow) -> Result<(), String> {
-    /// NSWindowActivationBehaviorProhibited: clicking the window never
-    /// activates the application.
-    const ACTIVATION_PROHIBITED: isize = 2;
     /// NSWindowCollectionBehaviorCanJoinAllSpaces.
     const CAN_JOIN_ALL_SPACES: usize = 1 << 0;
     /// NSWindowCollectionBehaviorFullScreenAuxiliary.
     const FULL_SCREEN_AUXILIARY: usize = 1 << 8;
+    /// NSWindowStyleMaskNonactivatingPanel.
+    const NONACTIVATING_PANEL: usize = 1 << 7;
+    /// NSStatusWindowLevel.
+    const STATUS_WINDOW_LEVEL: isize = 25;
 
     let ns_window = window
         .ns_window()
@@ -574,11 +578,13 @@ fn apply_public_window_behaviors(window: &tauri::WebviewWindow) -> Result<(), St
         as *mut objc2::runtime::AnyObject;
 
     unsafe {
-        let _: () = objc2::msg_send![ns_window, setActivationBehavior: ACTIVATION_PROHIBITED];
         let _: () = objc2::msg_send![
             ns_window,
             setCollectionBehavior: CAN_JOIN_ALL_SPACES | FULL_SCREEN_AUXILIARY
         ];
+        let mask: usize = objc2::msg_send![ns_window, styleMask];
+        let _: () = objc2::msg_send![ns_window, setStyleMask: mask | NONACTIVATING_PANEL];
+        let _: () = objc2::msg_send![ns_window, setLevel: STATUS_WINDOW_LEVEL];
     }
 
     Ok(())

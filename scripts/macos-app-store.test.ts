@@ -112,8 +112,10 @@ describe("macOS App Store package", () => {
     const overlay = read("src-tauri/src/overlay.rs");
 
     expect(overlay).toContain("apply_public_window_behaviors");
-    expect(overlay).toContain("setActivationBehavior");
+    expect(overlay).toContain("setStyleMask");
+    expect(overlay).toContain("NONACTIVATING_PANEL");
     expect(overlay).toContain("setCollectionBehavior");
+    expect(overlay).not.toContain("setActivationBehavior");
   });
 
   test("provides a fail-closed package command", () => {
