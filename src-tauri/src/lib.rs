@@ -654,6 +654,8 @@ fn specta_builder() -> Builder<tauri::Wry> {
             commands::audio::set_mic_monitor,
             commands::audio::get_windows_microphone_permission_status,
             commands::audio::open_microphone_privacy_settings,
+            commands::macos_permissions::request_macos_accessibility,
+            commands::macos_permissions::request_macos_microphone,
             commands::audio::get_available_microphones,
             commands::audio::set_selected_microphone,
             commands::audio::get_selected_microphone,
