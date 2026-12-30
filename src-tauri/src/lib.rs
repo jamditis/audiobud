@@ -971,6 +971,18 @@ pub fn run(cli_args: CliArgs) {
             if let tauri::RunEvent::Reopen { .. } = &event {
                 main_window::show(app);
             }
+            // Plugins have saved their state by now. A normal exit would run
+            // ggml's Metal destructor, which aborts while a Whisper model is
+            // loaded, loading or transcribing, and macOS then reports that
+            // AudioBud quit unexpectedly. `_exit` skips C++ destructors.
+            #[cfg(target_os = "macos")]
+            if let tauri::RunEvent::Exit = &event {
+                extern "C" {
+                    fn _exit(status: std::ffi::c_int) -> !;
+                }
+                log::logger().flush();
+                unsafe { _exit(0) }
+            }
             let _ = (app, event); // suppress unused warnings on non-macOS
         });
 }
