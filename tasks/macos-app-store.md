@@ -2,7 +2,7 @@
 
 ## Goal
 
-Publish AudioBud 0.6.0 for Apple-silicon Macs through the Mac App Store. Keep the direct-download DMG build unchanged.
+Publish AudioBud 0.6.7 for Apple-silicon Macs through the Mac App Store. Keep the direct-download DMG build unchanged.
 
 ## Store identity
 
@@ -10,8 +10,8 @@ Publish AudioBud 0.6.0 for Apple-silicon Macs through the Mac App Store. Keep th
 - Bundle ID: `tech.amditis.audiobud`
 - Team ID: `5624SD289G`
 - App Store Connect app ID: `6807177167`
-- Version: `0.6.0`
-- First App Store build: `1`
+- Version: `0.6.7`
+- App Store build: `3` (Apple reviewed 0.6.0 build 1, and that build has expired)
 
 ## Required package properties
 
@@ -91,7 +91,7 @@ Publish AudioBud 0.6.0 for Apple-silicon Macs through the Mac App Store. Keep th
 - App Store config tests: 10 passed. `cargo check` without `overlay-panel`
   passed. The signed package was built with the Command Line Tools SDK
   (`MacOSX 26.5`) because the full Xcode license is not accepted (`sudo
-  xcodebuild -license` still required). MAS signing does not use local
+xcodebuild -license` still required). MAS signing does not use local
   notarization; Apple notarizes after upload.
 - Open App Review issue: [#325](https://github.com/jamditis/audiobud/issues/325)
   (Guideline 2.1 information request for macOS v0.6.0 build 1, submission
@@ -118,6 +118,31 @@ Publish AudioBud 0.6.0 for Apple-silicon Macs through the Mac App Store. Keep th
 - `spctl` rejects the app, as expected for a Mac App Store identity.
 - Upload, Apple validation, and App Store Connect build status: not started.
 
+### Lane state, December 30, 2026
+
+- The lane is now `release/v0.6.7-mas`. It merges the tag `v0.6.7` into
+  `release/v0.6.0-mas`. Never merge it into `main`.
+- The Mac App Store delivers updates. The footer and the tray no longer offer
+  an update action, and the updater plugin is not compiled for macOS.
+- The autostart switch is hidden. App Sandbox refused the LaunchAgent file in a
+  probe app with the same entitlements.
+- The donation button is hidden because App Review restricts payment links.
+- The microphone permission text now names the input level meter, because the
+  General page opens the microphone to draw it.
+- Quitting with a model in memory crashed in ggml's Metal cleanup code. The app
+  now ends after its plugins save their state.
+- Probe results in the sandbox: muting the system output, reading the lid state
+  and finding a battery work. The single-instance socket in `/tmp` is refused,
+  so the command-line remote control does not work in this build.
+
+### Open points before the reply
+
+- The app has no notice file for the downloadable speech models. Check the
+  license of each model before a reply says anything about model licenses.
+- A user can add a Whisper GGML file only by copying it into the models folder
+  inside the app container. There is no import button, so the reply does not
+  mention custom models.
+
 ## App Review Guideline 2.1 draft
 
 Paste into App Store Connect after the screen recording is attached. AudioBud
@@ -125,48 +150,57 @@ has no registration, login, or account-deletion flow.
 
 ### Purpose, audience, and value
 
-AudioBud is a local-first dictation app for people who want to enter text in
-any Mac app by speaking. Press a shortcut, speak, and AudioBud inserts the
-transcript into the focused text field. Speech-to-text runs on the device
-with a local model. There is no AudioBud account. Optional cloud
-post-processing is off unless the user configures a provider and API key.
+AudioBud is a dictation app for people who want to enter text in Mac apps by
+speaking. Press a shortcut, speak, and press the shortcut again. AudioBud
+inserts the transcript into the focused text field. A model on the Mac turns
+the speech into text, and the audio is not uploaded. There is no AudioBud
+account. Cloud post-processing of the text is optional. It is off until the
+user turns it on and configures a provider.
 
 ### Setup and access
 
-No credentials or sample files are required.
+No credentials or sample files are required. The first model download needs an
+internet connection.
 
 1. Install AudioBud and open it from Applications.
-2. Grant Microphone and Accessibility when asked. Both are required:
-   Microphone for recording, Accessibility for the global shortcut and
-   inserting text in other apps.
-3. Download the recommended local model (Whisper Turbo on Apple Silicon).
-4. Focus a text field outside AudioBud.
-5. Press the configured shortcut once to start recording, speak, then press
-   it again to stop and send. The macOS default shortcut is Option+Space.
-   The default is toggle mode (`push_to_talk` is off). Hold-to-talk is
-   optional in settings.
+2. Grant Microphone and Accessibility when the app asks. AudioBud needs
+   Microphone access to record. It needs Accessibility access for the global
+   shortcut and to insert text in other apps.
+3. Click Whisper Turbo, which is marked Recommended. The download is 1.5 GB.
+   A smaller model such as Moonshine V2 Tiny (31 MB) also works.
+4. Click in a text field in another app, for example a new TextEdit document.
+5. Press Option+Space to start recording, speak, then press Option+Space again
+   to stop. The transcript appears in the text field. A push-to-talk switch in
+   the General settings changes this to hold-to-talk.
+
+The orange microphone indicator also appears while the General settings page is
+open, because that page shows a live input level meter. The meter does not save
+audio.
 
 ### Services, tools, and platforms
 
-- macOS Microphone, Accessibility, clipboard, and text-input facilities.
-- Local transcription engines (Whisper, Parakeet, Moonshine, SenseVoice,
-  GigaAM, Canary, Cohere, custom Whisper GGML) and Silero voice activity
-  detection. Models download from GitHub Releases.
-- Manual macOS updates via the GitHub Releases link in the app footer.
-- Optional on-device Apple Intelligence post-processing on supported Apple
-  Silicon Macs.
-- Optional text-only post-processing providers, disabled until the user
-  configures one: OpenAI, Anthropic, Z.AI, OpenRouter, Groq, Cerebras, AWS
-  Bedrock via Mantle, and custom OpenAI-compatible endpoints.
+- macOS microphone, Accessibility, and clipboard facilities.
+- Speech models that run on the Mac: Whisper (Small, Medium, Turbo, Large, and
+  Breeze ASR), Parakeet, Moonshine, SenseVoice, GigaAM, Canary, and Cohere.
+  Silero voice activity detection is included in the app.
+- Speech models are data files. The app downloads a model from the AudioBud
+  project on GitHub Releases when the user selects it.
+- The Mac App Store delivers app updates. The app has no other update function.
+- Optional post-processing of the transcript, off by default. The user can
+  select Apple Intelligence, which runs on the Mac where macOS supports it, or
+  one of these services with the user's own API key: OpenAI, Anthropic, Z.AI,
+  OpenRouter, Groq, Cerebras, and AWS Bedrock (Mantle). A custom
+  OpenAI-compatible address is also possible. These services receive the
+  transcript text and the selected prompt. They do not receive audio.
 - No AudioBud authentication or payment service.
 
 ### Regional behavior
 
-The submitted build has no region-gated features or content. It operates
-the same in every region.
+The app has no region-gated features or content. It operates the same in every
+region. The availability of Apple Intelligence and of the optional outside
+services depends on their providers.
 
 ### Regulated or restricted material
 
-AudioBud is a general-purpose dictation utility. It does not provide
-regulated services or restricted third-party material. Additional
-credentials or documentation are not applicable.
+AudioBud is a general-purpose dictation utility. It does not provide regulated
+services. The speech models come from third parties.
