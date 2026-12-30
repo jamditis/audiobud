@@ -117,11 +117,13 @@
       "description": "AudioBud'un düzgün çalışabilmesi için birkaç izne ihtiyacı var.",
       "microphone": {
         "title": "Mikrofon Erişimi",
-        "description": "Sesinizi transkripsiyon için alabilmek için gereklidir."
+        "description": "Sesinizi transkripsiyon için alabilmek için gereklidir.",
+        "settingsHelp": "macOS sormazsa açılan ayarlar penceresinde AudioBud'ı açın."
       },
       "accessibility": {
         "title": "Erişilebilirlik Erişimi",
-        "description": "Transkribe edilen metni uygulamalarınıza yazabilmek için gereklidir."
+        "description": "Transkribe edilen metni uygulamalarınıza yazabilmek için gereklidir.",
+        "settingsHelp": "Sistem Ayarları'nda AudioBud'ı açın. Listede yoksa + düğmesine tıklayıp AudioBud'ı seçin."
       },
       "grant": "İzin Ver",
       "granted": "Verildi",

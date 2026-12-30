@@ -117,11 +117,13 @@
       "description": "AudioBud 需要一些權限才能正常運作",
       "microphone": {
         "title": "麥克風存取",
-        "description": "需要聽取您的語音進行轉錄"
+        "description": "需要聽取您的語音進行轉錄",
+        "settingsHelp": "如果 macOS 沒有詢問，請在開啟的設定視窗中開啟 AudioBud。"
       },
       "accessibility": {
         "title": "輔助使用存取",
-        "description": "需要將轉錄文字輸入到您的應用程式中"
+        "description": "需要將轉錄文字輸入到您的應用程式中",
+        "settingsHelp": "在系統設定中開啟 AudioBud。如果清單中沒有，請按一下 + 並選擇 AudioBud。"
       },
       "grant": "授予權限",
       "granted": "已授予",

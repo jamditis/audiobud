@@ -117,11 +117,13 @@
       "description": "AudioBud potrzebuje kilku uprawnień, aby działać poprawnie.",
       "microphone": {
         "title": "Dostęp do mikrofonu",
-        "description": "Wymagany do słyszenia Twojego głosu w celu transkrypcji."
+        "description": "Wymagany do słyszenia Twojego głosu w celu transkrypcji.",
+        "settingsHelp": "Jeśli macOS nie zapyta, włącz AudioBud w oknie ustawień, które się otworzy."
       },
       "accessibility": {
         "title": "Dostęp do dostępności",
-        "description": "Wymagany do wpisywania transkrybowanego tekstu w Twoich aplikacjach."
+        "description": "Wymagany do wpisywania transkrybowanego tekstu w Twoich aplikacjach.",
+        "settingsHelp": "W Ustawieniach systemowych włącz AudioBud. Jeśli nie ma go na liście, kliknij + i wybierz AudioBud."
       },
       "grant": "Przyznaj uprawnienie",
       "granted": "Przyznano",

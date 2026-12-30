@@ -117,11 +117,13 @@
       "description": "AudioBud 需要一些权限才能正常工作。",
       "microphone": {
         "title": "麦克风访问",
-        "description": "需要听取您的语音进行转录。"
+        "description": "需要听取您的语音进行转录。",
+        "settingsHelp": "如果 macOS 没有询问，请在打开的设置窗口中打开 AudioBud。"
       },
       "accessibility": {
         "title": "辅助功能访问",
-        "description": "需要将转录文本输入到您的应用程序中。"
+        "description": "需要将转录文本输入到您的应用程序中。",
+        "settingsHelp": "在系统设置中打开 AudioBud。如果列表中没有，请点按 + 并选择 AudioBud。"
       },
       "grant": "授予权限",
       "granted": "已授予",

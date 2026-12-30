@@ -117,11 +117,13 @@
       "description": "AudioBudが正常に動作するにはいくつかの権限が必要です。",
       "microphone": {
         "title": "マイクへのアクセス",
-        "description": "文字起こしのためにあなたの声を聞くために必要です。"
+        "description": "文字起こしのためにあなたの声を聞くために必要です。",
+        "settingsHelp": "macOS の確認が表示されない場合は、開いた設定ウインドウで AudioBud をオンにしてください。"
       },
       "accessibility": {
         "title": "アクセシビリティへのアクセス",
-        "description": "アプリケーションに文字起こしテキストを入力するために必要です。"
+        "description": "アプリケーションに文字起こしテキストを入力するために必要です。",
+        "settingsHelp": "システム設定で AudioBud をオンにしてください。一覧にない場合は + をクリックして AudioBud を選択してください。"
       },
       "grant": "権限を許可",
       "granted": "許可済み",

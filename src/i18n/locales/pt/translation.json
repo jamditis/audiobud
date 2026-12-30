@@ -117,11 +117,13 @@
       "description": "O AudioBud precisa de algumas permissões para funcionar corretamente.",
       "microphone": {
         "title": "Acesso ao Microfone",
-        "description": "Necessário para ouvir sua voz para transcrição."
+        "description": "Necessário para ouvir sua voz para transcrição.",
+        "settingsHelp": "Se o macOS não perguntar, ative o AudioBud na janela de configurações que se abre."
       },
       "accessibility": {
         "title": "Acesso à Acessibilidade",
-        "description": "Necessário para digitar o texto transcrito em seus aplicativos."
+        "description": "Necessário para digitar o texto transcrito em seus aplicativos.",
+        "settingsHelp": "Nas Configurações do Sistema, ative o AudioBud. Se ele não estiver na lista, clique em + e escolha AudioBud."
       },
       "grant": "Conceder Permissão",
       "granted": "Concedido",
