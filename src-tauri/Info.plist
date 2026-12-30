@@ -3,7 +3,7 @@
 <plist version="1.0">
 <dict>
   <key>NSMicrophoneUsageDescription</key>
-  <string>AudioBud uses the microphone only when you start dictation. Audio is transcribed on this Mac.</string>
+  <string>AudioBud uses the microphone to record your dictation and to show the input level in Settings. Speech is transcribed on this Mac.</string>
   <key>ITSAppUsesNonExemptEncryption</key>
   <false/>
 </dict>
