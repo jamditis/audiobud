@@ -506,6 +506,36 @@ async openMicrophonePrivacySettings() : Promise<Result<null, string>> {
     else return { status: "error", error: e  as any };
 }
 },
+/**
+ * Ask macOS for permission to type into other apps, then open the settings
+ * pane where the user gives it.
+ *
+ * `AXIsProcessTrustedWithOptions` does nothing in a sandboxed app: no prompt,
+ * and the app is not offered in System Settings. `CGRequestPostEventAccess`
+ * works there and puts the app in the "Recently Requested" menu. macOS 27.3
+ * shows no prompt for it, and older versions show one only once, so the pane
+ * always opens.
+ */
+async requestMacosAccessibility() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("request_macos_accessibility") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
+/**
+ * Ask macOS for the microphone. macOS asks the user only once, so after a
+ * refusal this opens the settings pane instead.
+ */
+async requestMacosMicrophone() : Promise<Result<null, string>> {
+    try {
+    return { status: "ok", data: await TAURI_INVOKE("request_macos_microphone") };
+} catch (e) {
+    if(e instanceof Error) throw e;
+    else return { status: "error", error: e  as any };
+}
+},
 async getAvailableMicrophones() : Promise<Result<AudioDevice[], string>> {
     try {
     return { status: "ok", data: await TAURI_INVOKE("get_available_microphones") };

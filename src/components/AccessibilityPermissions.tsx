@@ -75,6 +75,16 @@ const AccessibilityPermissions: React.FC<AccessibilityPermissionsProps> = ({
                     ? "onboarding.permissions.microphone.description"
                     : "accessibility.permissionsDescription",
                 )}
+                {permissions.platform === "macos" && (
+                  <>
+                    {" "}
+                    {t(
+                      isMicrophone
+                        ? "onboarding.permissions.microphone.settingsHelp"
+                        : "onboarding.permissions.accessibility.settingsHelp",
+                    )}
+                  </>
+                )}
               </p>
             </div>
             <button

@@ -117,11 +117,13 @@
       "description": "AudioBud cần một số quyền để hoạt động bình thường.",
       "microphone": {
         "title": "Quyền truy cập Micrô",
-        "description": "Cần thiết để nghe giọng nói của bạn để chuyển đổi."
+        "description": "Cần thiết để nghe giọng nói của bạn để chuyển đổi.",
+        "settingsHelp": "Nếu macOS không hỏi, hãy bật AudioBud trong cửa sổ cài đặt vừa mở."
       },
       "accessibility": {
         "title": "Quyền truy cập Trợ năng",
-        "description": "Cần thiết để nhập văn bản đã chuyển đổi vào các ứng dụng của bạn."
+        "description": "Cần thiết để nhập văn bản đã chuyển đổi vào các ứng dụng của bạn.",
+        "settingsHelp": "Trong Cài đặt Hệ thống, hãy bật AudioBud. Nếu không có trong danh sách, hãy nhấp vào + và chọn AudioBud."
       },
       "grant": "Cấp quyền",
       "granted": "Đã cấp",

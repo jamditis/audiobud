@@ -4,8 +4,6 @@ import { commands } from "@/bindings";
 import {
   checkMacOSAccessibilityPermission,
   checkMacOSMicrophonePermission,
-  requestMacOSAccessibilityPermission,
-  requestMacOSMicrophonePermission,
 } from "@/lib/macos-permissions";
 import {
   PermissionController,
@@ -29,8 +27,14 @@ const permissionBridge: PermissionBridge = {
     const status = await commands.getWindowsMicrophonePermissionStatus();
     return !status.supported || status.overall_access !== "denied";
   },
-  requestMacOSAccessibility: requestMacOSAccessibilityPermission,
-  requestMacOSMicrophone: requestMacOSMicrophonePermission,
+  async requestMacOSAccessibility() {
+    const result = await commands.requestMacosAccessibility();
+    if (result.status === "error") throw new Error(result.error);
+  },
+  async requestMacOSMicrophone() {
+    const result = await commands.requestMacosMicrophone();
+    if (result.status === "error") throw new Error(result.error);
+  },
   async openWindowsMicrophoneSettings() {
     const result = await commands.openMicrophonePrivacySettings();
     if (result.status === "error") throw new Error(result.error);

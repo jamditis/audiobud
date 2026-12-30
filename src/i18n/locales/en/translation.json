@@ -117,11 +117,13 @@
       "description": "AudioBud needs a couple of permissions to work properly.",
       "microphone": {
         "title": "Microphone access",
-        "description": "Required to hear your voice for transcription."
+        "description": "Required to hear your voice for transcription.",
+        "settingsHelp": "If macOS does not ask, turn on AudioBud in the settings window that opens."
       },
       "accessibility": {
         "title": "Accessibility access",
-        "description": "Required to type transcribed text into your applications."
+        "description": "Required to type transcribed text into your applications.",
+        "settingsHelp": "In System Settings, turn on AudioBud. If it is not in the list, click + and choose AudioBud."
       },
       "grant": "Grant permission",
       "granted": "Granted",

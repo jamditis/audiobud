@@ -1,5 +1,6 @@
 pub mod audio;
 pub mod history;
+pub mod macos_permissions;
 pub mod models;
 pub mod personalization;
 pub mod transcription;
