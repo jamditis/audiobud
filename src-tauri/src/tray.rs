@@ -142,6 +142,8 @@ pub fn update_tray_menu(app: &AppHandle, state: &TrayIconState, locale: Option<&
         settings_accelerator,
     )
     .expect("failed to create settings item");
+    // The App Store updates the Mac build, so its tray has no update item.
+    #[cfg(not(target_os = "macos"))]
     let check_updates_i = MenuItem::with_id(
         app,
         "check_updates",
@@ -387,8 +389,11 @@ pub fn update_tray_menu(app: &AppHandle, state: &TrayIconState, locale: Option<&
                 &copy_last_transcript_i as &dyn tauri::menu::IsMenuItem<tauri::Wry>,
                 &separators[2],
                 &settings_i,
-                &check_updates_i,
-                &separators[3],
+            ]);
+            #[cfg(not(target_os = "macos"))]
+            items.push(&check_updates_i);
+            items.extend([
+                &separators[3] as &dyn tauri::menu::IsMenuItem<tauri::Wry>,
                 &quit_i,
             ]);
             Menu::with_items(app, &items).expect("failed to create menu")
@@ -425,8 +430,11 @@ pub fn update_tray_menu(app: &AppHandle, state: &TrayIconState, locale: Option<&
             items.extend([
                 &separators[4] as &dyn tauri::menu::IsMenuItem<tauri::Wry>,
                 &settings_i,
-                &check_updates_i,
-                &separators[5],
+            ]);
+            #[cfg(not(target_os = "macos"))]
+            items.push(&check_updates_i);
+            items.extend([
+                &separators[5] as &dyn tauri::menu::IsMenuItem<tauri::Wry>,
                 &quit_i,
             ]);
             Menu::with_items(app, &items).expect("failed to create menu")

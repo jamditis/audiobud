@@ -1,23 +1,17 @@
 import React, { useState, useEffect } from "react";
 import { getVersion } from "@tauri-apps/api/app";
-import { openUrl } from "@tauri-apps/plugin-opener";
 import { platform } from "@tauri-apps/plugin-os";
-import { useTranslation } from "react-i18next";
 
 import { useUpdateChannelAvailable } from "../../hooks/useUpdateChannelAvailable";
-import { RELEASES_URL, updaterFeedReady } from "../../lib/updater";
+import { updaterFeedReady } from "../../lib/updater";
 import ModelSelector from "../model-selector";
 import UpdateChecker from "../update-checker";
 
 const Footer: React.FC = () => {
-  const { t } = useTranslation();
   const [version, setVersion] = useState("");
-  const currentPlatform = platform();
   const updateChannelAvailable = useUpdateChannelAvailable();
   const hasAutomaticUpdater =
-    updaterFeedReady(currentPlatform) && updateChannelAvailable;
-  const hasManualMacUpdate = currentPlatform === "macos";
-  const hasReleaseAction = hasAutomaticUpdater || hasManualMacUpdate;
+    updaterFeedReady(platform()) && updateChannelAvailable;
 
   useEffect(() => {
     const fetchVersion = async () => {
@@ -44,16 +38,7 @@ const Footer: React.FC = () => {
           {hasAutomaticUpdater && (
             <UpdateChecker updateChannelAvailable={updateChannelAvailable} />
           )}
-          {hasManualMacUpdate && (
-            <button
-              type="button"
-              className="transition-colors text-text/60 hover:text-text/80"
-              onClick={() => void openUrl(RELEASES_URL)}
-            >
-              {t("footer.portableUpdateButton")}
-            </button>
-          )}
-          {hasReleaseAction && version && <span aria-hidden="true">•</span>}
+          {hasAutomaticUpdater && version && <span aria-hidden="true">•</span>}
           {version && (
             // eslint-disable-next-line i18next/no-literal-string
             <span>v{version}</span>

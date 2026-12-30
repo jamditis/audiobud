@@ -7,7 +7,8 @@ REPOSITORY_ROOT=$(cd "$SCRIPT_DIRECTORY/.." && pwd)
 PROFILE_PATH="$REPOSITORY_ROOT/src-tauri/AudioBud_Mac_App_Store.provisionprofile"
 APP_PATH="$REPOSITORY_ROOT/src-tauri/target/release/bundle/macos/AudioBud.app"
 OUTPUT_DIRECTORY="$REPOSITORY_ROOT/artifacts/app-store"
-PACKAGE_PATH="$OUTPUT_DIRECTORY/AudioBud_0.6.0_macos_app_store.pkg"
+APP_VERSION=$(sed -n 's/^  "version": "\(.*\)",$/\1/p' "$REPOSITORY_ROOT/src-tauri/tauri.conf.json")
+PACKAGE_PATH="$OUTPUT_DIRECTORY/AudioBud_${APP_VERSION}_macos_app_store.pkg"
 EXPECTED_APPLICATION_IDENTIFIER="5624SD289G.tech.amditis.audiobud"
 EXPECTED_TEAM_IDENTIFIER="5624SD289G"
 
@@ -29,6 +30,7 @@ if [[ $(uname -m) != "arm64" ]]; then
   fail "This package is Apple-silicon-only and must be built on an Apple silicon Mac."
 fi
 
+[[ -n "$APP_VERSION" ]] || fail "Could not read the app version from tauri.conf.json."
 command -v bun >/dev/null || fail "Bun is not installed."
 xcrun --find productbuild >/dev/null || fail "Xcode productbuild is not available."
 [[ -f "$PROFILE_PATH" ]] || fail "The Mac App Store Connect provisioning profile is missing at $PROFILE_PATH."

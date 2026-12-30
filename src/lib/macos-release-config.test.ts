@@ -81,13 +81,12 @@ describe("macOS release configuration", () => {
     expect(existsSync("src-tauri/src/command.rs")).toBe(false);
   });
 
-  it("uses a conditional release action and no fallback app version", () => {
+  it("sends no Mac user to GitHub for an update and has no fallback app version", () => {
     const footer = read("src/components/footer/Footer.tsx");
 
     expect(footer).not.toContain('setVersion("0.1.2")');
-    expect(footer).toContain('currentPlatform === "macos"');
-    expect(footer).toContain("RELEASES_URL");
-    expect(footer).toContain("hasReleaseAction && version");
+    expect(footer).not.toContain("RELEASES_URL");
+    expect(footer).toContain("hasAutomaticUpdater && version");
   });
 
   it("localizes the custom model create action", () => {

@@ -9,7 +9,7 @@ describe("macOS App Store package", () => {
 
     expect(config.app.macOSPrivateApi).toBe(false);
     expect(config.bundle.category).toBe("Productivity");
-    expect(config.bundle.macOS.bundleVersion).toBe("1");
+    expect(config.bundle.macOS.bundleVersion).toBe("2");
     expect(config.bundle.macOS.minimumSystemVersion).toBe("12.0");
     expect(config.bundle.macOS.entitlements).toBe(
       "Entitlements.appstore.plist",

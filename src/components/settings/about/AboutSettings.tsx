@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { getVersion } from "@tauri-apps/api/app";
 import { openUrl } from "@tauri-apps/plugin-opener";
+import { useOsType } from "../../../hooks/useOsType";
 import { SettingsGroup } from "../../ui/SettingsGroup";
 import { SettingContainer } from "../../ui/SettingContainer";
 import { Button } from "../../ui/Button";
@@ -19,6 +20,7 @@ interface AboutSettingsProps {
 
 export const AboutSettings: React.FC<AboutSettingsProps> = ({ onNavigate }) => {
   const { t } = useTranslation();
+  const osType = useOsType();
   const [version, setVersion] = useState("");
 
   useEffect(() => {
@@ -57,15 +59,19 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ onNavigate }) => {
           <span className="text-sm font-mono">v{version}</span>
         </SettingContainer>
 
-        <SettingContainer
-          title={t("settings.about.supportDevelopment.title")}
-          description={t("settings.about.supportDevelopment.description")}
-          grouped={true}
-        >
-          <Button variant="primary" size="md" onClick={handleDonateClick}>
-            {t("settings.about.supportDevelopment.button")}
-          </Button>
-        </SettingContainer>
+        {/* App Review guideline 3.1.1 restricts payment links outside in-app
+            purchase, so the Mac build has no donation button. */}
+        {osType !== "macos" && (
+          <SettingContainer
+            title={t("settings.about.supportDevelopment.title")}
+            description={t("settings.about.supportDevelopment.description")}
+            grouped={true}
+          >
+            <Button variant="primary" size="md" onClick={handleDonateClick}>
+              {t("settings.about.supportDevelopment.button")}
+            </Button>
+          </SettingContainer>
+        )}
 
         <SettingContainer
           title={t("settings.about.sourceCode.title")}
