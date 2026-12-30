@@ -76,6 +76,10 @@ APPLE_SIGNING_IDENTITY="$APP_SIGNING_IDENTITY" \
 
 [[ -d "$APP_PATH" ]] || fail "Tauri did not create $APP_PATH."
 
+# The bundle keeps the file modes of this checkout. Apple refuses a package with
+# files that only their owner can read (error 90255).
+chmod -R a+rX "$APP_PATH"
+
 codesign --verify --deep --strict --verbose=2 "$APP_PATH"
 
 ENTITLEMENTS_WORK_DIRECTORY=$(mktemp -d)
