@@ -11,7 +11,7 @@ Publish AudioBud 0.6.7 for Apple-silicon Macs through the Mac App Store. Keep th
 - Team ID: `5624SD289G`
 - App Store Connect app ID: `6807177167`
 - Version: `0.6.7`
-- App Store build: `3` (Apple reviewed 0.6.0 build 1, and that build has expired)
+- App Store build: `4` (Apple reviewed 0.6.0 build 1, and that build has expired)
 
 ## Required package properties
 
@@ -139,18 +139,20 @@ xcodebuild -license` still required). MAS signing does not use local
 
 ### December 30 package record
 
-- Source commit: `29c0e3c` on `release/v0.6.7-mas`
+- Source commit: `ffb724e` on `release/v0.6.7-mas`
 - Package: `artifacts/app-store/AudioBud_0.6.7_macos_app_store.pkg`
-- SHA-256: `025f488d7ba9fc72c4558a31ac9a5e25cb344f1dee2bce9352aabadabe54c41f`
-- Version `0.6.7`, bundle version `3`, thin arm64, macOS 12.0 or later
-- Signature, entitlements, profile and Team ID match the September 15 record.
-  The scan found no private framework, symbol or selector from its list.
-- A Developer ID copy of the same binary, with the sandbox entitlements, passed
-  these checks on macOS 27.3.1: first-run screens, Whisper Turbo download,
+- SHA-256: `e265262151a49141169b65bd80db0340089288747286fe26cc45f45348bb1b93`
+- Version `0.6.7`, bundle version `4`, thin arm64, macOS 12.0 or later
+- Tested on macOS 27.3.1 with a Developer ID copy of the same app that has the
+  sandbox entitlements: the first permission page, the button that opens System
+  Settings, AudioBud in the + menu there, the microphone prompt, and the
+  Microphone page after a refusal.
+- Tested on build 3 and not repeated on build 4: Whisper Turbo download,
   dictation into TextEdit, settings, reopen, and five quits with the model
-  loaded.
-- Not tested: the macOS permission prompts, push-to-talk, post-processing,
-  models other than Whisper Turbo, and Apple validation.
+  loaded. Build 4 changes only the permission requests and the permission page.
+- Not tested: the macOS screens after the user selects AudioBud in the + menu,
+  push-to-talk, post-processing, models other than Whisper Turbo, and Apple
+  validation.
 - Upload and App Store Connect: not started.
 
 ### Open points before the reply
@@ -181,7 +183,10 @@ No credentials or sample files are required. The first model download needs an
 internet connection.
 
 1. Install AudioBud and open it from Applications.
-2. Grant Microphone and Accessibility when the app asks. AudioBud needs
+2. Under Microphone access, click "Grant permission" and allow it. Under
+   Accessibility access, click "Open System Settings". On macOS 27.3 or later,
+   click + on the page that opens, select AudioBud under "Recently Requested"
+   and allow it. On earlier versions, turn on the AudioBud switch. AudioBud needs
    Microphone access to record. It needs Accessibility access for the global
    shortcut and to insert text in other apps.
 3. Click Whisper Turbo, which is marked Recommended. The download is 1.5 GB.
