@@ -184,9 +184,9 @@ internet connection.
 
 1. Install AudioBud and open it from Applications.
 2. Under Microphone access, click "Grant permission" and allow it. Under
-   Accessibility access, click "Open System Settings". On macOS 27.3 or later,
-   click + on the page that opens, select AudioBud under "Recently Requested"
-   and allow it. On earlier versions, turn on the AudioBud switch. AudioBud needs
+   Accessibility access, click "Open System Settings". If AudioBud is
+   in the list on the page that opens, turn it on. If it is not, click +,
+   select AudioBud under "Recently Requested" and allow it. AudioBud needs
    Microphone access to record. It needs Accessibility access for the global
    shortcut and to insert text in other apps.
 3. Click Whisper Turbo, which is marked Recommended. The download is 1.5 GB.
