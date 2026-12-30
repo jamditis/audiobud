@@ -70,35 +70,57 @@ impl Drop for FinishGuard {
     }
 }
 
+/// Save a finished transcript to history, then hand it to the delivery queue.
+///
+/// The save comes first so that a quit or a failed delivery cannot take the
+/// only copy (#300). When the settings keep no history, no early row is
+/// written: `save` runs after delivery and trims the row it adds. A transcript
+/// that the queue refused is kept starred under every setting, because nothing
+/// else holds its text.
+///
+/// `save` takes the starred state and returns the id of the stored row.
+/// `deliver` returns whether the queue accepted the transcript.
+fn save_then_deliver(
+    keeps_history: bool,
+    save: impl Fn(bool) -> Option<i64>,
+    star: impl FnOnce(i64) -> bool,
+    deliver: impl FnOnce() -> bool,
+) {
+    let saved_id = if keeps_history { save(false) } else { None };
+    let accepted = deliver();
+    let is_stored = match saved_id {
+        Some(id) => accepted || star(id),
+        None => false,
+    };
+    if !is_stored {
+        save(!accepted);
+    }
+}
+
 /// Enqueue a finished transcript, under the intent its dictation was started
-/// with, and return the text only when the bounded queue cannot accept it.
-/// Callers must persist that returned text before dropping their last copy.
-fn enqueue_transcript_delivery(
-    app: AppHandle,
-    text: String,
-    context: DictationContext,
-) -> Option<String> {
+/// with. Returns false when the bounded queue cannot accept it.
+fn enqueue_transcript_delivery(app: AppHandle, text: String, context: DictationContext) -> bool {
     let Some(queue) = app.try_state::<DeliveryQueue>() else {
         error!("Delivery queue is not initialized");
         let _ = app.emit("paste-error", ());
         utils::hide_recording_overlay(&app);
         change_tray_icon(&app, TrayIconState::Idle);
-        return Some(text);
+        return false;
     };
 
     match queue.enqueue(TranscriptDelivery { text, context }) {
         EnqueueResult::Start(delivery) => {
             schedule_transcript_delivery(app, delivery);
-            None
+            true
         }
         EnqueueResult::Queued => {
             debug!("Transcript queued for delivery");
-            None
+            true
         }
-        EnqueueResult::Full(delivery) => {
+        EnqueueResult::Full(_) => {
             error!("Delivery queue is full; transcript was not pasted");
             let _ = app.emit("paste-error", ());
-            Some(delivery.text)
+            false
         }
     }
 }
@@ -641,11 +663,13 @@ pub(crate) async fn process_transcription_output(
         if settings.format_numbers {
             final_text = format_numbers(&final_text, language);
         }
-        // Record the formatted variant for history whenever a deterministic transform (Chinese
-        // conversion, number formatting) changed the text from the verbatim transcript.
-        if final_text != transcription {
-            post_processed_text = Some(final_text.clone());
-        }
+    }
+
+    // Record the delivered variant for history whenever a deterministic transform (Chinese
+    // conversion, number formatting) changed the text from the verbatim transcript. This includes
+    // a requested LLM step that failed after the Chinese conversion.
+    if !effective_raw && post_processed_text.is_none() && final_text != transcription {
+        post_processed_text = Some(final_text.clone());
     }
 
     ProcessedTranscription {
@@ -871,7 +895,7 @@ impl ShortcutAction for TranscribeAction {
                     // Err arm below doesn't double up the toasts.
                     let mut error_already_notified = false;
                     let transcription_result =
-                        match tm.transcribe_with_watchdog(samples, watchdog_timeout) {
+                        match tm.transcribe_with_watchdog(samples, watchdog_timeout).await {
                             WatchdogOutcome::Completed(result) => result,
                             WatchdogOutcome::TimedOut => {
                                 let timeout_secs = watchdog_timeout.as_secs();
@@ -957,65 +981,45 @@ impl ShortcutAction for TranscribeAction {
                                 change_tray_icon(&ah, TrayIconState::Idle);
                             } else {
                                 let final_text = processed.final_text;
-                                let overflow = enqueue_transcript_delivery(
-                                    ah.clone(),
-                                    final_text.clone(),
-                                    context,
-                                );
-
-                                if let Some(recovery_text) = overflow {
-                                    // Queue saturation must not destroy the only copy of a
-                                    // completed transcript. A recovery entry is starred so even a
-                                    // zero history limit cannot immediately trim it. The text row
-                                    // remains useful when the concurrent WAV write failed.
-                                    let recovery_processed_text =
-                                        if effective_raw || recovery_text == transcription {
-                                            processed.post_processed_text
-                                        } else {
-                                            // Deterministic transforms such as Chinese-script
-                                            // conversion can change final_text even when requested LLM
-                                            // post-processing fails and leaves post_processed_text empty.
-                                            Some(recovery_text.clone())
-                                        };
-                                    let primary_text = if effective_raw {
-                                        recovery_text
+                                // In raw mode the emitted (raw) text is the entry's primary
+                                // text so history shows and copies what the user actually
+                                // received; other modes keep the verbatim transcription as
+                                // primary and store any changed variant separately.
+                                let primary_text = if effective_raw {
+                                    final_text.clone()
+                                } else {
+                                    transcription
+                                };
+                                // The text is saved even when the WAV file is not.
+                                let save = |starred: bool| {
+                                    let save_row = if starred {
+                                        HistoryManager::save_delivery_recovery
                                     } else {
-                                        transcription
+                                        HistoryManager::save_entry
                                     };
-                                    if let Err(err) = hm.save_delivery_recovery(
-                                        file_name,
-                                        primary_text,
+                                    save_row(
+                                        &hm,
+                                        file_name.clone(),
+                                        primary_text.clone(),
                                         post_process,
                                         effective_raw,
-                                        recovery_processed_text,
-                                        processed.post_process_prompt,
-                                    ) {
-                                        error!(
-                                            "Failed to preserve queue overflow in history: {}",
-                                            err
-                                        );
-                                    }
-                                } else if wav_saved {
-                                    // In raw mode the emitted (raw) text is the entry's primary
-                                    // text so history shows and copies what the user actually
-                                    // received; other modes keep the verbatim transcription as
-                                    // primary and store any LLM-processed variant separately.
-                                    let primary_text = if effective_raw {
-                                        final_text
-                                    } else {
-                                        transcription
-                                    };
-                                    if let Err(err) = hm.save_entry(
-                                        file_name,
-                                        primary_text,
-                                        post_process,
-                                        effective_raw,
-                                        processed.post_processed_text,
-                                        processed.post_process_prompt,
-                                    ) {
-                                        error!("Failed to save history entry: {}", err);
-                                    }
-                                }
+                                        processed.post_processed_text.clone(),
+                                        processed.post_process_prompt.clone(),
+                                    )
+                                    .map(|entry| entry.id)
+                                    .map_err(|err| error!("Failed to save history entry: {}", err))
+                                    .ok()
+                                };
+                                let star = |id| {
+                                    hm.star_entry(id)
+                                        .map_err(|err| {
+                                            error!("Failed to star undelivered entry: {}", err)
+                                        })
+                                        .is_ok()
+                                };
+                                save_then_deliver(hm.keeps_history(), save, star, || {
+                                    enqueue_transcript_delivery(ah.clone(), final_text, context)
+                                });
                             }
                         }
                         Err(err) => {
@@ -1196,7 +1200,7 @@ pub static ACTION_MAP: Lazy<HashMap<String, Arc<dyn ShortcutAction>>> = Lazy::ne
 
 #[cfg(test)]
 mod tests {
-    use super::{transcription_error_already_notified, ProcessedTranscription};
+    use super::{save_then_deliver, transcription_error_already_notified, ProcessedTranscription};
     use crate::managers::engine_limits::{
         MODEL_AUTO_LOAD_FAILED_ERROR, MODEL_NOT_LOADED_ERROR, WEDGED_ENGINE_ERROR,
     };
@@ -1210,6 +1214,73 @@ mod tests {
             assert!(output.post_process_prompt.is_none());
         }
         assert!(ProcessedTranscription::empty_if_blank(" hello ").is_none());
+    }
+
+    /// Run `save_then_deliver` and return its steps in order.
+    fn delivery_steps(
+        keeps_history: bool,
+        save_works: bool,
+        star_works: bool,
+        accepted: bool,
+    ) -> Vec<&'static str> {
+        let steps = std::cell::RefCell::new(Vec::new());
+        save_then_deliver(
+            keeps_history,
+            |starred| {
+                steps
+                    .borrow_mut()
+                    .push(if starred { "save starred" } else { "save" });
+                save_works.then_some(1)
+            },
+            |_| {
+                steps.borrow_mut().push("star");
+                star_works
+            },
+            || {
+                steps.borrow_mut().push("deliver");
+                accepted
+            },
+        );
+        steps.into_inner()
+    }
+
+    #[test]
+    fn transcript_is_saved_before_delivery() {
+        assert_eq!(
+            delivery_steps(true, true, true, true),
+            ["save", "deliver"],
+            "history must hold the text before the queue can refuse it (#300)"
+        );
+    }
+
+    #[test]
+    fn refused_transcript_keeps_one_starred_row() {
+        assert_eq!(
+            delivery_steps(true, true, true, false),
+            ["save", "deliver", "star"]
+        );
+        assert_eq!(
+            delivery_steps(true, true, false, false),
+            ["save", "deliver", "star", "save starred"],
+            "a row that is gone must be written again"
+        );
+        assert_eq!(
+            delivery_steps(true, false, true, false),
+            ["save", "deliver", "save starred"]
+        );
+    }
+
+    #[test]
+    fn no_history_setting_gets_no_row_before_delivery() {
+        assert_eq!(
+            delivery_steps(false, true, true, true),
+            ["deliver", "save"],
+            "save_entry trims its own row at a limit of zero"
+        );
+        assert_eq!(
+            delivery_steps(false, true, true, false),
+            ["deliver", "save starred"]
+        );
     }
 
     #[test]

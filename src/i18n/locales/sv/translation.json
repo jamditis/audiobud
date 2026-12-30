@@ -299,7 +299,7 @@
       "acceleration": {
         "whisper": {
           "title": "Whisper-acceleration",
-          "description": "Hårdvaruacceleration för Whisper-modeller. Auto använder GPU om tillgängligt (Metal på macOS, Vulkan på Windows/Linux)."
+          "description": "Hårdvaruacceleration för Whisper-modeller. Auto använder GPU om tillgängligt (Metal på macOS, Vulkan på Windows)."
         },
         "ort": {
           "title": "ONNX-acceleration",
@@ -325,7 +325,7 @@
       },
       "overlay": {
         "title": "Överlagringsposition",
-        "description": "Visa visuell återkoppling under inspelning och transkription. På Linux rekommenderas 'Ingen'.",
+        "description": "Visa visuell återkoppling under inspelning och transkription.",
         "options": {
           "none": "Ingen",
           "bottom": "Nederst",
@@ -384,13 +384,6 @@
         "tooLong": "Appnamnet måste vara kortare än {{max}} tecken",
         "remove": "Ta bort utmatningsinställningar för {{app}}"
       },
-      "typingTool": {
-        "title": "Skrivverktyg",
-        "description": "Välj vilket Linux-skrivverktyg som ska användas för metoden Direkt klistra in. Auto kommer automatiskt att upptäcka och använda det bästa tillgängliga verktyget för ditt system.",
-        "options": {
-          "auto": "Auto (Rekommenderas)"
-        }
-      },
       "clipboardHandling": {
         "title": "Hantering av urklipp",
         "description": "Ändra inte urklipp bevarar ditt nuvarande urklippsinnehåll efter transkription. Kopiera till urklipp lämnar transkriptionsresultatet i ditt urklipp efter att ha klistrat in.",
@@ -401,7 +394,7 @@
       },
       "autoSubmit": {
         "title": "Skicka automatiskt",
-        "description": "Skicka automatiskt den valda tangentkombinationen efter textinsättning. Cmd+Enter gäller på macOS, medan Windows/Linux använder Super+Enter.",
+        "description": "Skicka automatiskt den valda tangentkombinationen efter textinsättning. Cmd+Enter gäller på macOS, medan Windows använder Super+Enter.",
         "options": {
           "off": "Av",
           "enter": "Enter",
@@ -471,7 +464,8 @@
           "added_other": "Lade till {{count}} ord",
           "skippedDuplicates": "{{count}} finns redan i din lista",
           "skippedCap": "{{count}} över gränsen på {{cap}} ord",
-          "skippedInvalid": "{{count}} för långa",
+          "skippedInvalid_one": "{{count}} för långt",
+          "skippedInvalid_other": "{{count}} för långa",
           "readError": "Kunde inte läsa filen"
         }
       },
@@ -502,7 +496,8 @@
           "refresh": "Uppdatera förslag",
           "loading": "Söker igenom historiken...",
           "empty": "Inga nya förslag än. Diktera mer och uppdatera sedan.",
-          "count": "förekommer {{count}} gånger",
+          "count_one": "förekommer {{count}} gång",
+          "count_other": "förekommer {{count}} gånger",
           "accept": "Lägg till",
           "dismiss": "Avfärda",
           "dismissLabel": "Avfärda förslaget {{word}}"
@@ -610,7 +605,8 @@
       "retranscribe": "Transkribera igen",
       "retranscribeError": "Misslyckades med att transkribera igen. Försök igen.",
       "transcribing": "Transkriberar...",
-      "transcriptionFailed": "Transkribering misslyckades. Du kan transkribera igen med hjälp av ikonen för nytt försök."
+      "transcriptionFailed": "Transkribering misslyckades. Du kan transkribera igen med hjälp av ikonen för nytt försök.",
+      "removedNextRecording": "Tas bort när din nästa inspelning läggs till. Spara den med stjärnan för att behålla den."
     },
     "debug": {
       "title": "Felsökning",
@@ -826,14 +822,14 @@
     "micPermissionDenied": {
       "generic": "Mikrofonåtkomst nekades av operativsystemet. Bevilja mikrofonbehörighet i dina systeminställningar.",
       "windows": "Aktivera mikrofonåtkomst i Inställningar → Integritet och säkerhet → Mikrofon (inklusive åtkomst till skrivbordsappar).",
-      "macos": "Bevilja mikrofonåtkomst i Systeminställningar → Integritet och säkerhet → Mikrofon.",
-      "linux": "Bevilja mikrofonåtkomst i systemets ljud- eller integritetsinställningar."
+      "macos": "Bevilja mikrofonåtkomst i Systeminställningar → Integritet och säkerhet → Mikrofon."
     },
     "noInputDeviceTitle": "Ingen mikrofon hittades",
     "noInputDevice": "Ingen ljudenhet hittades. Anslut en mikrofon eller ett headset och försök igen.",
     "recordingFailed": "Misslyckades med att starta inspelning: {{error}}",
     "modelLoadFailed": "Misslyckades med att ladda modell: {{model}}",
     "modelLoadFailedUnknown": "okänd modell",
+    "whisperModelPathNotUtf8": "Whisper-modeller kan inte läsas in från den här mappen eftersom sökvägen har tecken som de inte kan läsa. Välj en Parakeet-modell eller installera om AudioBud i portabelt läge i en mapp som C:\\AudioBud.",
     "pasteFailedTitle": "Det gick inte att klistra in texten",
     "pasteFailed": "Texten kunde inte klistras in i det aktiva programmet.",
     "targetLockLostTitle": "Det låsta fönstret finns inte längre",
@@ -842,6 +838,7 @@
     "targetWindowGone": "Fönstret du dikterade till stängdes innan AudioBud hann klistra in texten. Din nuvarande låsinställning är oförändrad.",
     "transcriptionErrorTitle": "Transkriptionen misslyckades",
     "transcriptionErrorGeneric": "Inspelningen kunde inte transkriberas. Försök igen eller välj en annan modell.",
+    "modelStillLoading": "Modellen läses fortfarande in. Vänta en stund och försök sedan igen.",
     "transcriptionTimeoutTitle": "Transkriptionen tog för lång tid",
     "transcriptionTimeout": "Motorn svarade inte efter {{seconds}} sekunder och kan ha hängt sig. Starta om AudioBud om det fortsätter hända.",
     "parakeetInputTooLong": "Den här inspelningen är {{duration}} lång. Parakeet kan inte transkribera inspelningar längre än cirka 6:30, eftersom senare ljud då utelämnas utan varning. Använd en Whisper-modell för långa inspelningar.",

@@ -1,6 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { convertFileSrc } from "@tauri-apps/api/core";
-import { readFile } from "@tauri-apps/plugin-fs";
 import { Check, Copy, FolderOpen, RotateCcw, Star, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { toast } from "sonner";
@@ -10,11 +9,11 @@ import {
   type HistoryEntry,
   type HistoryUpdatePayload,
 } from "@/bindings";
-import { useOsType } from "@/hooks/useOsType";
 import { historyEntryText } from "@/lib/history-entry-text";
 import {
   parakeetInputTooLongSeconds,
   recordingDurationLabel,
+  isModelStillLoading,
   transcriptionTimeoutSeconds,
 } from "@/lib/transcription-error";
 import { formatDateTime } from "@/utils/dateFormat";
@@ -67,13 +66,38 @@ const OpenRecordingsButton: React.FC<OpenRecordingsButtonProps> = ({
 
 export const HistorySettings: React.FC = () => {
   const { t } = useTranslation();
-  const osType = useOsType();
   const [entries, setEntries] = useState<HistoryEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [hasMore, setHasMore] = useState(true);
+  const [firstPageFailed, setFirstPageFailed] = useState(false);
   const sentinelRef = useRef<HTMLDivElement>(null);
   const entriesRef = useRef<HistoryEntry[]>([]);
   const loadingRef = useRef(false);
+  const [trimmedIds, setTrimmedIds] = useState<Set<number>>(new Set());
+  const trimRequestRef = useRef(0);
+
+  // Settings changes never delete history; the next recording does (#55).
+  // Mark what it will remove so nobody loses an entry without warning (#76).
+  // The backend names the entries, with the selection its cleanup uses.
+  const refreshTrimmedIds = useCallback(async () => {
+    const request = ++trimRequestRef.current;
+    try {
+      const result = await commands.getHistoryTrimIds();
+      if (result.status !== "ok") throw result.error;
+      if (request === trimRequestRef.current) {
+        setTrimmedIds(new Set(result.data));
+      }
+    } catch (error) {
+      console.error("Failed to load history trim marks:", error);
+    }
+  }, []);
+
+  useEffect(() => {
+    refreshTrimmedIds();
+    // Time-based retention passes with the clock and sends no event.
+    const timer = setInterval(refreshTrimmedIds, 60_000);
+    return () => clearInterval(timer);
+  }, [refreshTrimmedIds]);
 
   // Keep ref in sync for use in IntersectionObserver callback
   useEffect(() => {
@@ -99,8 +123,10 @@ export const HistorySettings: React.FC = () => {
         );
         setHasMore(has_more);
       }
+      if (isFirstPage) setFirstPageFailed(result.status !== "ok");
     } catch (error) {
       console.error("Failed to load history entries:", error);
+      if (isFirstPage) setFirstPageFailed(true);
     } finally {
       setLoading(false);
       loadingRef.current = false;
@@ -112,9 +138,19 @@ export const HistorySettings: React.FC = () => {
     loadPage();
   }, [loadPage]);
 
+  const isEmpty = entries.length === 0;
+
+  // A trim can remove every loaded entry while older saved ones remain. The
+  // empty list has no scroll sentinel, so load the first page again (#346).
+  // A failed load is not repeated here, or it would repeat without end.
+  useEffect(() => {
+    if (!loading && !firstPageFailed && hasMore && isEmpty) loadPage();
+  }, [loading, firstPageFailed, hasMore, isEmpty, loadPage]);
+
   // Infinite scroll via IntersectionObserver
   useEffect(() => {
-    if (loading) return;
+    // The sentinel renders only with a list, so attach again when one appears.
+    if (loading || isEmpty) return;
 
     const sentinel = sentinelRef.current;
     if (!sentinel || !hasMore) return;
@@ -134,14 +170,20 @@ export const HistorySettings: React.FC = () => {
 
     observer.observe(sentinel);
     return () => observer.disconnect();
-  }, [loading, hasMore, loadPage]);
+  }, [loading, hasMore, isEmpty, loadPage]);
 
   // Listen for new entries added from the transcription pipeline
   useEffect(() => {
     const unlisten = events.historyUpdatePayload.listen((event) => {
       const payload: HistoryUpdatePayload = event.payload;
+      // Every action, "toggled" included, can change what the next trim takes.
+      refreshTrimmedIds();
       if (payload.action === "added") {
-        setEntries((prev) => [payload.entry, ...prev]);
+        // A first-page load during the save can already hold this row.
+        setEntries((prev) => [
+          payload.entry,
+          ...prev.filter((e) => e.id !== payload.entry.id),
+        ]);
       } else if (payload.action === "updated") {
         setEntries((prev) =>
           prev.map((e) => (e.id === payload.entry.id ? payload.entry : e)),
@@ -161,7 +203,7 @@ export const HistorySettings: React.FC = () => {
     return () => {
       unlisten.then((fn) => fn());
     };
-  }, []);
+  }, [refreshTrimmedIds]);
 
   const toggleSaved = async (id: number) => {
     // Optimistic update
@@ -193,26 +235,18 @@ export const HistorySettings: React.FC = () => {
     }
   };
 
-  const getAudioUrl = useCallback(
-    async (fileName: string) => {
-      try {
-        const result = await commands.getAudioFilePath(fileName);
-        if (result.status === "ok") {
-          if (osType === "linux") {
-            const fileData = await readFile(result.data);
-            const blob = new Blob([fileData], { type: "audio/wav" });
-            return URL.createObjectURL(blob);
-          }
-          return convertFileSrc(result.data, "asset");
-        }
-        return null;
-      } catch (error) {
-        console.error("Failed to get audio file path:", error);
-        return null;
+  const getAudioUrl = useCallback(async (fileName: string) => {
+    try {
+      const result = await commands.getAudioFilePath(fileName);
+      if (result.status === "ok") {
+        return convertFileSrc(result.data, "asset");
       }
-    },
-    [osType],
-  );
+      return null;
+    } catch (error) {
+      console.error("Failed to get audio file path:", error);
+      return null;
+    }
+  }, []);
 
   const deleteAudioEntry = async (id: number) => {
     // Optimistically remove
@@ -255,7 +289,7 @@ export const HistorySettings: React.FC = () => {
         {t("settings.history.loading")}
       </div>
     );
-  } else if (entries.length === 0) {
+  } else if (isEmpty) {
     content = (
       <div className="px-4 py-3 text-center text-text/60">
         {t("settings.history.empty")}
@@ -269,6 +303,7 @@ export const HistorySettings: React.FC = () => {
             <HistoryEntryComponent
               key={entry.id}
               entry={entry}
+              removedNextRecording={trimmedIds.has(entry.id)}
               onToggleSaved={() => toggleSaved(entry.id)}
               onCopyText={() => copyToClipboard(historyEntryText(entry))}
               getAudioUrl={getAudioUrl}
@@ -307,6 +342,7 @@ export const HistorySettings: React.FC = () => {
 
 interface HistoryEntryProps {
   entry: HistoryEntry;
+  removedNextRecording: boolean;
   onToggleSaved: () => void;
   onCopyText: () => void;
   getAudioUrl: (fileName: string) => Promise<string | null>;
@@ -316,6 +352,7 @@ interface HistoryEntryProps {
 
 const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
   entry,
+  removedNextRecording,
   onToggleSaved,
   onCopyText,
   getAudioUrl,
@@ -366,6 +403,10 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
           description: t("errors.transcriptionTimeout", {
             seconds: timeoutSeconds,
           }),
+        });
+      } else if (isModelStillLoading(error)) {
+        toast.error(t("settings.history.retranscribeError"), {
+          description: t("errors.modelStillLoading"),
         });
       } else if (parakeetSeconds !== null) {
         toast.error(t("settings.history.retranscribeError"), {
@@ -441,6 +482,12 @@ const HistoryEntryComponent: React.FC<HistoryEntryProps> = ({
           </IconButton>
         </div>
       </div>
+
+      {removedNextRecording && (
+        <p className="-mt-2 text-xs text-mid-gray">
+          {t("settings.history.removedNextRecording")}
+        </p>
+      )}
 
       <p
         className={`italic text-sm pb-2 ${

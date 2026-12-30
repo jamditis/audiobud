@@ -1,14 +1,14 @@
 {
   "name": "audiobud",
   "private": true,
-  "version": "0.6.0",
+  "version": "0.6.7",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
     "report:size": "bunx vite build --manifest && bun scripts/report-size.ts",
     "preview": "vite preview",
-    "tauri": "tauri",
+    "tauri": "bun scripts/tauri.ts",
     "bundle:store": "tauri bundle --verbose --bundles nsis,msi --config src-tauri/tauri.signing.conf.json --config src-tauri/tauri.microsoftstore.conf.json --ci",
     "lint": "eslint src",
     "lint:fix": "eslint src --fix",
@@ -21,8 +21,7 @@
     "check:rebrand": "bun scripts/check-rebrand.ts",
     "check:translations": "bun scripts/check-translations.ts",
     "bindings:generate": "cd src-tauri && cargo run --features generate-bindings --example generate-bindings && cd .. && bun scripts/generate-webview-bindings.mjs",
-    "bindings:check": "bun scripts/generate-webview-bindings.mjs --check",
-    "postinstall": "bun scripts/check-nix-deps.ts"
+    "bindings:check": "bun scripts/generate-webview-bindings.mjs --check"
   },
   "dependencies": {
     "@tailwindcss/vite": "^4.1.16",

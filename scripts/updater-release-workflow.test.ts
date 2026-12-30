@@ -157,6 +157,10 @@ describe("signed updater release artifacts", () => {
     expect(verification).not.toContain("dangerousInsecureTransportProtocol");
 
     const metadata = stepBlock("Resolve private updater draft");
+    // GitHub's release-by-tag REST endpoint excludes private draft releases.
+    expect(metadata).not.toContain("releases/tags/");
+    expect(metadata).toContain("gh release view $env:RELEASE_TAG");
+    expect(metadata).toContain("--json apiUrl --jq '.apiUrl'");
     expect(metadata).toContain("releases?per_page=100");
     expect(metadata).toContain("--paginate --slurp");
     expect(metadata).toContain("scripts/select-latest-stable-app-release.mjs");
@@ -187,7 +191,9 @@ describe("signed updater release artifacts", () => {
     expect(verifier).toContain("Get-FileHash");
     expect(verifier).toContain("https://localhost");
     expect(verifier).toContain("Import-Certificate");
-    expect(verifier).toContain("Cert:\\CurrentUser\\Root");
+    expect(verifier).toContain(
+      "-CertStoreLocation 'Cert:\\LocalMachine\\Root'",
+    );
     expect(verifier).toContain("finally");
     expect(verifier).toContain("--install-update-endpoint");
     expect(verifier).toContain("model_sha256_before");
@@ -364,11 +370,11 @@ describe("signed updater release artifacts", () => {
     expect(workflow).toContain("updater-prepublication-evidence.json");
     const attestEvidence = stepPosition("Attest updater verification evidence");
     const uploadDraft = stepPosition(
-      "Upload macOS artifacts to joint draft release",
+      "Upload Windows updater evidence to draft release",
     );
     expect(attestEvidence).toBeLessThan(uploadDraft);
     const draftUpload = stepBlock(
-      "Upload macOS artifacts to joint draft release",
+      "Upload Windows updater evidence to draft release",
     );
     expect(draftUpload).toContain('"$EVIDENCE" --clobber');
     expect(draftUpload).toContain(

@@ -299,7 +299,7 @@
       "acceleration": {
         "whisper": {
           "title": "Aceleración de Whisper",
-          "description": "Aceleración por hardware para modelos Whisper. Auto usa GPU si está disponible (Metal en macOS, Vulkan en Windows/Linux)."
+          "description": "Aceleración por hardware para modelos Whisper. Auto usa GPU si está disponible (Metal en macOS, Vulkan en Windows)."
         },
         "ort": {
           "title": "Aceleración de ONNX",
@@ -325,7 +325,7 @@
       },
       "overlay": {
         "title": "Posición de Superposición",
-        "description": "Mostrar superposición de retroalimentación visual durante la grabación y transcripción. En Linux se recomienda 'Ninguna'.",
+        "description": "Mostrar superposición de retroalimentación visual durante la grabación y transcripción.",
         "options": {
           "none": "Ninguna",
           "bottom": "Abajo",
@@ -384,13 +384,6 @@
         "tooLong": "El nombre de la aplicación debe tener menos de {{max}} caracteres",
         "remove": "Quitar los ajustes de salida de {{app}}"
       },
-      "typingTool": {
-        "title": "Herramienta de Escritura",
-        "description": "Elige qué herramienta de escritura de Linux usar para el método de pegado directo. Auto detectará y usará automáticamente la mejor herramienta disponible para tu sistema.",
-        "options": {
-          "auto": "Auto (Recomendado)"
-        }
-      },
       "clipboardHandling": {
         "title": "Manejo del Portapapeles",
         "description": "No Modificar Portapapeles conserva el contenido actual de tu portapapeles después de la transcripción. Copiar al Portapapeles deja el resultado de la transcripción en tu portapapeles después de pegar.",
@@ -401,7 +394,7 @@
       },
       "autoSubmit": {
         "title": "Envío automático",
-        "description": "Envía automáticamente la combinación de teclas seleccionada después de insertar el texto. Cmd+Enter se aplica en macOS, mientras que Windows/Linux usan Super+Enter.",
+        "description": "Envía automáticamente la combinación de teclas seleccionada después de insertar el texto. Cmd+Enter se aplica en macOS, mientras que Windows usan Super+Enter.",
         "options": {
           "off": "Desactivado",
           "enter": "Enter",
@@ -471,7 +464,9 @@
           "added_other": "Se agregaron {{count}} palabras",
           "skippedDuplicates": "{{count}} ya están en tu lista",
           "skippedCap": "{{count}} superan el límite de {{cap}} palabras",
-          "skippedInvalid": "{{count}} demasiado largas",
+          "skippedInvalid_one": "{{count}} demasiado larga",
+          "skippedInvalid_many": "{{count}} demasiado largas",
+          "skippedInvalid_other": "{{count}} demasiado largas",
           "readError": "No se pudo leer ese archivo"
         }
       },
@@ -502,7 +497,9 @@
           "refresh": "Actualizar sugerencias",
           "loading": "Analizando el historial...",
           "empty": "Aún no hay sugerencias nuevas. Dicta más y luego actualiza.",
-          "count": "visto {{count}} veces",
+          "count_one": "visto {{count}} vez",
+          "count_many": "visto {{count}} veces",
+          "count_other": "visto {{count}} veces",
           "accept": "Agregar",
           "dismiss": "Descartar",
           "dismissLabel": "Descartar la sugerencia {{word}}"
@@ -610,7 +607,8 @@
       "retranscribe": "Re-transcribir",
       "retranscribeError": "No se pudo re-transcribir. Por favor, inténtalo de nuevo.",
       "transcribing": "Transcribiendo...",
-      "transcriptionFailed": "La transcripción falló. Puedes re-transcribir usando el ícono de reintentar."
+      "transcriptionFailed": "La transcripción falló. Puedes re-transcribir usando el ícono de reintentar.",
+      "removedNextRecording": "Se eliminará cuando se agregue tu siguiente grabación. Guárdala con la estrella para conservarla."
     },
     "debug": {
       "title": "Depuración",
@@ -826,14 +824,14 @@
     "micPermissionDenied": {
       "generic": "El sistema operativo denegó el acceso al micrófono. Por favor, conceda el permiso del micrófono en la configuración del sistema.",
       "windows": "Active el acceso al micrófono en Configuración → Privacidad y seguridad → Micrófono (incluido el acceso de aplicaciones de escritorio).",
-      "macos": "Conceda el acceso al micrófono en Ajustes del Sistema → Privacidad y seguridad → Micrófono.",
-      "linux": "Conceda el acceso al micrófono en la configuración de sonido o privacidad de su sistema."
+      "macos": "Conceda el acceso al micrófono en Ajustes del Sistema → Privacidad y seguridad → Micrófono."
     },
     "noInputDeviceTitle": "No se encontró micrófono",
     "noInputDevice": "No se detectó ningún dispositivo de entrada de audio. Conecta un micrófono o auriculares e inténtalo de nuevo.",
     "recordingFailed": "Error al iniciar la grabación: {{error}}",
     "modelLoadFailed": "Error al cargar el modelo: {{model}}",
     "modelLoadFailedUnknown": "modelo desconocido",
+    "whisperModelPathNotUtf8": "Los modelos Whisper no pueden cargarse desde esta carpeta porque su ruta tiene caracteres que no pueden leer. Elige un modelo Parakeet o reinstala AudioBud en modo portátil en una carpeta como C:\\AudioBud.",
     "pasteFailedTitle": "Error al pegar el texto",
     "pasteFailed": "No se pudo pegar el texto en la aplicación activa.",
     "targetLockLostTitle": "La ventana fijada ya no existe",
@@ -842,6 +840,7 @@
     "targetWindowGone": "La ventana en la que dictaste se cerró antes de que AudioBud pudiera pegar el texto. Tu configuración de fijación actual no ha cambiado.",
     "transcriptionErrorTitle": "La transcripción ha fallado",
     "transcriptionErrorGeneric": "No se pudo transcribir la grabación. Inténtalo de nuevo o elige otro modelo.",
+    "modelStillLoading": "El modelo todavía se está cargando. Espera un momento e inténtalo de nuevo.",
     "transcriptionTimeoutTitle": "Se agotó el tiempo de la transcripción",
     "transcriptionTimeout": "El motor no respondió después de {{seconds}} segundos y puede estar bloqueado. Reinicia AudioBud si esto sigue ocurriendo.",
     "parakeetInputTooLong": "Esta grabación dura {{duration}}. Parakeet no puede transcribir grabaciones de más de unos 6:30 porque omitiría el audio posterior sin avisar. Usa un modelo Whisper para grabaciones largas.",

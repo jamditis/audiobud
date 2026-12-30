@@ -1,6 +1,8 @@
 # AudioBud signed Windows and macOS release build. The workflow signs and
 # verifies Windows installers and the Apple Silicon app and DMG, then records
 # checksums, SBOMs, and provenance before it uploads any artifact.
+# A version tag publishes Windows files only. The macOS job runs from main as a
+# CI artifact until the physical Mac checks pass (#325).
 #
 #   - workflow_dispatch (make_release: false) builds and signs a CI artifact.
 #   - workflow_dispatch (store_candidate: true) builds and signs a CI artifact
@@ -64,7 +66,10 @@ jobs:
       attestations: write
       contents: write
       id-token: write
+    # ort-sys rc.12 derives the DLL destination from Cargo's old OUT_DIR layout.
+    # Keep the temporary Cargo 1.100 opt-out until the ONNX dependency supports v2 (#360).
     env:
+      __CARGO_TEMPORARY_BUILD_DIR_NEW_LAYOUT_OPT_OUT: "1"
       ARTIFACT_SIGNING_ENDPOINT: ${{ vars.ARTIFACT_SIGNING_ENDPOINT }}
       ARTIFACT_SIGNING_ACCOUNT_NAME: ${{ vars.ARTIFACT_SIGNING_ACCOUNT_NAME }}
       ARTIFACT_SIGNING_CERTIFICATE_PROFILE_NAME: ${{ vars.ARTIFACT_SIGNING_CERTIFICATE_PROFILE_NAME }}
@@ -74,10 +79,10 @@ jobs:
       STORE_CANDIDATE: ${{ github.event_name == 'workflow_dispatch' && inputs.store_candidate }}
       VULKAN_RUNTIME_ARCHIVE_SHA256: 7d969f4d7b44e387667d3148f61559497c22d50cbe3d50adc9e5409afbce2df1
       VULKAN_RUNTIME_ARCHIVE_BYTES: 15738272
-      WEBVIEW2_FIXED_VERSION: 150.0.4078.105
-      WEBVIEW2_FIXED_DIRECTORY: Microsoft.WebView2.FixedVersionRuntime.150.0.4078.105.x64
-      WEBVIEW2_FIXED_CAB_SHA256: 26c07cad95615a672cde8c1843a326e18ad25d691f004347544e5e099bff9b92
-      WEBVIEW2_FIXED_CAB_BYTES: 297904860
+      WEBVIEW2_FIXED_VERSION: 155.0.4283.62
+      WEBVIEW2_FIXED_DIRECTORY: Microsoft.WebView2.FixedVersionRuntime.155.0.4283.62.x64
+      WEBVIEW2_FIXED_CAB_SHA256: cf54aa717a0ebd05b40e87620724583cb6eb0a5b8b64764cc11e42822f68bf6c
+      WEBVIEW2_FIXED_CAB_BYTES: 310492238
     steps:
       # whisper-rs-sys cmake builds and the VS toolchain create paths well past
       # the legacy 260-character MAX_PATH limit.
@@ -258,8 +263,8 @@ jobs:
         shell: pwsh
         run: |
           $runtimeName = "Microsoft.WebView2.FixedVersionRuntime.$env:WEBVIEW2_FIXED_VERSION.x64"
-          $archive = Join-Path $env:RUNNER_TEMP "Microsoft.WebView2.FixedVersionRuntime.150.0.4078.105.x64.cab"
-          $url = "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/b401c036-cfb8-4dc4-a58e-8766441df4ac/Microsoft.WebView2.FixedVersionRuntime.150.0.4078.105.x64.cab"
+          $archive = Join-Path $env:RUNNER_TEMP "Microsoft.WebView2.FixedVersionRuntime.155.0.4283.62.x64.cab"
+          $url = "https://msedge.sf.dl.delivery.mp.microsoft.com/filestreamingservice/files/232cf50b-3980-4531-afbb-779f446d7de1/Microsoft.WebView2.FixedVersionRuntime.155.0.4283.62.x64.cab"
           Invoke-WebRequest -Uri $url -OutFile $archive -MaximumRetryCount 3 -RetryIntervalSec 5
 
           $archiveBytes = (Get-Item -LiteralPath $archive).Length
@@ -1571,10 +1576,15 @@ jobs:
             throw "Release tag $env:RELEASE_TAG points to $tagCommit, not $env:GITHUB_SHA"
           }
 
-          $releaseJson = gh api `
-            "repos/$env:GITHUB_REPOSITORY/releases/tags/$env:RELEASE_TAG"
-          if ($LASTEXITCODE -ne 0) {
+          # The release-by-tag REST endpoint only returns published releases.
+          $releaseApiUrl = gh release view $env:RELEASE_TAG `
+            --repo $env:GITHUB_REPOSITORY --json apiUrl --jq '.apiUrl'
+          if ($LASTEXITCODE -ne 0 -or -not $releaseApiUrl) {
             throw "Draft release $env:RELEASE_TAG was not found"
+          }
+          $releaseJson = gh api $releaseApiUrl
+          if ($LASTEXITCODE -ne 0) {
+            throw "Draft release $env:RELEASE_TAG could not be read"
           }
           $release = $releaseJson | ConvertFrom-Json
           if (-not $release.draft) {
@@ -1793,15 +1803,7 @@ jobs:
 
   build-macos:
     name: Build, sign, and notarize macOS Apple Silicon
-    if: >-
-      inputs.store_candidate != true &&
-      (
-        github.ref == 'refs/heads/main' ||
-        (
-          startsWith(github.ref, 'refs/tags/v') &&
-          !contains(github.ref_name, '-store-candidate-')
-        )
-      )
+    if: ${{ inputs.store_candidate != true && github.ref == 'refs/heads/main' }}
     environment: artifact-signing
     concurrency:
       group: release-macos
@@ -2145,12 +2147,12 @@ jobs:
           retention-days: 30
           if-no-files-found: error
 
-  publish-macos-release:
-    name: Add macOS artifacts to the joint draft release
-    needs: [build-windows, verify-updater-candidate, build-macos]
+  attach-updater-evidence:
+    name: Add verified Windows updater evidence to the draft release
+    needs: [build-windows, verify-updater-candidate]
     if: ${{ inputs.store_candidate != true && github.ref_type == 'tag' && (github.event_name != 'workflow_dispatch' || inputs.make_release) }}
     concurrency:
-      group: release-macos-publish
+      group: release-updater-evidence
       cancel-in-progress: false
     runs-on: ubuntu-24.04
     permissions:
@@ -2164,12 +2166,6 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
-      - name: Download verified macOS artifacts
-        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
-        with:
-          name: ${{ needs.build-macos.outputs.artifact-name }}
-          path: macos-release
-
       - name: Download private updater verification evidence
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
@@ -2181,11 +2177,11 @@ jobs:
         with:
           subject-path: updater-evidence/updater-prepublication-evidence.json
 
-      - name: Upload macOS artifacts to joint draft release
+      - name: Upload Windows updater evidence to draft release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.build-macos.outputs.tag }}
+          RELEASE_TAG: ${{ github.ref_name }}
         run: |
           set -euo pipefail
           RELEASE_JSON=$(gh release view "$RELEASE_TAG" \
@@ -2207,16 +2203,10 @@ jobs:
             exit 1
           fi
 
-          DMG="macos-release/AudioBud_${{ needs.build-macos.outputs.version }}_macos_aarch64.dmg"
-          SBOM="macos-release/AudioBud_${{ needs.build-macos.outputs.version }}_macos_aarch64_sbom.spdx.json"
-          CHECKSUMS="macos-release/SHA256SUMS-macos.txt"
           EVIDENCE="updater-evidence/updater-prepublication-evidence.json"
-          for FILE_PATH in "$DMG" "$SBOM" "$CHECKSUMS" "$EVIDENCE"; do
-            test -s "$FILE_PATH"
-          done
+          test -s "$EVIDENCE"
 
-          gh release upload "$RELEASE_TAG" \
-            "$DMG" "$SBOM" "$CHECKSUMS" "$EVIDENCE" --clobber
+          gh release upload "$RELEASE_TAG" "$EVIDENCE" --clobber
 
           READBACK_DIRECTORY="$RUNNER_TEMP/updater-evidence-readback"
           mkdir -p "$READBACK_DIRECTORY"

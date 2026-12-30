@@ -65,7 +65,7 @@ ${StrLoc}
 ; Keep this version synchronized with tauri.portable-webview.conf.json and the
 ; pinned download in release.yml. WebView2 fixed runtime 120+ needs explicit
 ; AppContainer read/execute ACLs on Windows 10.
-!define FIXEDWEBVIEW2DIRECTORY "Microsoft.WebView2.FixedVersionRuntime.150.0.4078.105.x64"
+!define FIXEDWEBVIEW2DIRECTORY "Microsoft.WebView2.FixedVersionRuntime.155.0.4283.62.x64"
 !define UNINSTKEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${PRODUCTNAME}"
 !define MANUKEY "Software\${MANUFACTURER}"
 !define MANUPRODUCTKEY "${MANUKEY}\${PRODUCTNAME}"
@@ -818,6 +818,14 @@ Section Install
   {{#each resources}}
     File /a "/oname={{this.[1]}}" "{{no-escape @key}}"
   {{/each}}
+
+  ; Remove the bundled files that public versions up to 0.6.5 installed and this
+  ; version no longer has. The uninstaller does not know them, so they would keep
+  ; the install directory after an update (#370). Add a file here when a release
+  ; stops bundling it. Never delete a directory here.
+  Delete "$INSTDIR\resources\handy.png"
+  Delete "$INSTDIR\resources\recording.png"
+  Delete "$INSTDIR\resources\transcribing.png"
 
   !if "${INSTALLWEBVIEW2MODE}" == ""
     ; Microsoft requires both AppContainer groups to read fixed runtime 120+

@@ -66,11 +66,19 @@ describe("engine workflow", () => {
     }
   });
 
+  it("uses the same Cargo build layout as the release build", () => {
+    // Without the opt-out, ort-sys copies DirectML.dll to the wrong directory
+    // and the Windows build fails (#360). The release build must not differ.
+    const optOut = '__CARGO_TEMPORARY_BUILD_DIR_NEW_LAYOUT_OPT_OUT: "1"';
+    for (const workflow of [engine, ci, release]) {
+      expect(directives(workflow)).toContain(optOut);
+    }
+  });
+
   it("runs whenever Rust changes, and on the workflow itself", () => {
-    // A paths filter that misses the workflow file means a change to this job
-    // cannot be tested by the pull request that makes it.
+    expect(engine).toContain("    branches: [main]\n  pull_request:");
     expect(engine).toContain('- "src-tauri/**"');
-    expect(engine).toContain('- ".github/workflows/engine.yml"');
+    expect(engine).toContain('- ".github/workflows/**"');
   });
 
   it("keeps the fast mocked jobs in ci.yml and says where the real one lives", () => {

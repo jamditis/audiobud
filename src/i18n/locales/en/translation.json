@@ -299,7 +299,7 @@
       "acceleration": {
         "whisper": {
           "title": "Whisper acceleration",
-          "description": "Hardware acceleration for Whisper models. Auto uses GPU if available (Metal on macOS, Vulkan on Windows/Linux)."
+          "description": "Hardware acceleration for Whisper models. Auto uses GPU if available (Metal on macOS, Vulkan on Windows)."
         },
         "ort": {
           "title": "ONNX acceleration",
@@ -325,7 +325,7 @@
       },
       "overlay": {
         "title": "Overlay position",
-        "description": "Display visual feedback overlay during recording and transcription. On Linux 'None' is recommended.",
+        "description": "Display visual feedback overlay during recording and transcription.",
         "options": {
           "none": "None",
           "bottom": "Bottom",
@@ -384,13 +384,6 @@
         "tooLong": "Keep the app name under {{max}} characters",
         "remove": "Remove output settings for {{app}}"
       },
-      "typingTool": {
-        "title": "Typing tool",
-        "description": "Choose which Linux typing tool to use for Direct paste method. Auto will automatically detect and use the best available tool for your system.",
-        "options": {
-          "auto": "Auto (recommended)"
-        }
-      },
       "clipboardHandling": {
         "title": "Clipboard handling",
         "description": "Don't modify clipboard preserves your current clipboard contents after transcription. Copy to clipboard leaves the transcription result in your clipboard after pasting.",
@@ -401,7 +394,7 @@
       },
       "autoSubmit": {
         "title": "Auto submit",
-        "description": "Automatically send the selected key combination after text insertion. Cmd+Enter applies on macOS, while Windows/Linux use Super+Enter.",
+        "description": "Automatically send the selected key combination after text insertion. Cmd+Enter applies on macOS, while Windows use Super+Enter.",
         "options": {
           "off": "Off",
           "enter": "Enter",
@@ -471,7 +464,8 @@
           "added_other": "Added {{count}} words",
           "skippedDuplicates": "{{count}} already in your list",
           "skippedCap": "{{count}} over the {{cap}}-word limit",
-          "skippedInvalid": "{{count}} too long",
+          "skippedInvalid_one": "{{count}} too long",
+          "skippedInvalid_other": "{{count}} too long",
           "readError": "Couldn't read that file"
         }
       },
@@ -502,7 +496,8 @@
           "refresh": "Refresh suggestions",
           "loading": "Scanning history...",
           "empty": "No new suggestions yet. Dictate more, then refresh.",
-          "count": "seen {{count}} times",
+          "count_one": "seen {{count}} time",
+          "count_other": "seen {{count}} times",
           "accept": "Add",
           "dismiss": "Dismiss",
           "dismissLabel": "Dismiss suggestion {{word}}"
@@ -610,7 +605,8 @@
       "retranscribe": "Re-transcribe",
       "retranscribeError": "Failed to re-transcribe. Please try again.",
       "transcribing": "Transcribing...",
-      "transcriptionFailed": "Transcription failed. You can re-transcribe using the retry icon."
+      "transcriptionFailed": "Transcription failed. You can re-transcribe using the retry icon.",
+      "removedNextRecording": "Removed when your next recording is added. Save it with the star to keep it."
     },
     "debug": {
       "title": "Debug",
@@ -826,14 +822,14 @@
     "micPermissionDenied": {
       "generic": "Microphone access was denied by the operating system. Please grant microphone permission in your system settings.",
       "windows": "Enable microphone access in Settings → Privacy & security → Microphone (including desktop app access).",
-      "macos": "Grant microphone access in System Settings → Privacy & Security → Microphone.",
-      "linux": "Grant microphone access in your system's sound or privacy settings."
+      "macos": "Grant microphone access in System Settings → Privacy & Security → Microphone."
     },
     "noInputDeviceTitle": "No microphone found",
     "noInputDevice": "No audio input device was detected. Please connect a microphone or headset and try again.",
     "recordingFailed": "Failed to start recording: {{error}}",
     "modelLoadFailed": "Failed to load model: {{model}}",
     "modelLoadFailedUnknown": "unknown model",
+    "whisperModelPathNotUtf8": "Whisper models can't load from this folder because its path has characters they can't read. Choose a Parakeet model, or reinstall AudioBud in portable mode to a folder such as C:\\AudioBud.",
     "pasteFailedTitle": "Failed to paste text",
     "pasteFailed": "Text could not be pasted into the active application.",
     "targetLockLostTitle": "Locked window is gone",
@@ -842,6 +838,7 @@
     "targetWindowGone": "The window you dictated to closed before AudioBud could paste the text. Your current lock setting is unchanged.",
     "transcriptionErrorTitle": "Transcription failed",
     "transcriptionErrorGeneric": "The recording could not be transcribed. Try again or choose a different model.",
+    "modelStillLoading": "The model is still loading. Wait a moment, then try again.",
     "transcriptionTimeoutTitle": "Transcription timed out",
     "transcriptionTimeout": "The engine did not respond after {{seconds}} seconds and may be stuck. Restart AudioBud if this keeps happening.",
     "parakeetInputTooLong": "This recording is {{duration}} long. Parakeet cannot transcribe recordings longer than about 6:30 because later audio would be silently omitted. Use a Whisper model for long recordings.",

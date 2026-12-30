@@ -8,11 +8,62 @@ AudioBud is a detached fork of [Handy](https://github.com/cjpais/Handy) by CJ Pa
 restate Handy's own history. AudioBud versions independently of Handy, starting at
 `0.1.0`. Windows releases are code-signed beginning with `0.4.0`.
 
-## 0.6.0 - 2026-08-31
+## 0.6.7 - 2026-12-29
 
-A macOS and reliability release. AudioBud now provides a signed and notarized
-DMG for Apple Silicon Macs running macOS 11 or later. This release also reduces
-startup races and failure leaks in permissions, shortcuts,
+A Windows reliability release. It protects dictations from loss and makes the
+History page show what is really saved. No macOS download is included.
+
+### Added
+
+- The History page marks the entries that the next recording will remove
+  (#345, #364).
+- New built-in post-processing prompts appear after an upgrade (#337).
+- A warning explains Whisper CPU mode on processors without FMA3 (#343).
+
+### Changed
+
+- Post-processing is skipped when a recording has no speech, and animations
+  follow the reduced motion setting (#330).
+- History cleanup stays inside the recordings folder and reports files that it
+  could not remove (#329).
+
+### Fixed
+
+- A transcript is saved to history before AudioBud sends it to another app, so
+  a quit or a failed paste cannot take the only copy (#300, #363).
+- The History page shows every saved entry after a cleanup empties the loaded
+  list (#346, #364).
+- The cleanup marks match the entries that are removed, also when recordings
+  have the same time (#347, #364).
+- A transcription unloads only the engine that it loaded, so it cannot remove
+  the engine of another request (#252, #362).
+- A slow model load no longer counts as a transcription timeout (#342).
+- A Whisper model path that Whisper cannot read shows an error instead of a
+  crash (#341).
+- Parakeet recovers from repeated letters and words (#335).
+- An update removes app files that the new version no longer has, so uninstalling
+  leaves nothing in the app folder (#370).
+
+### Removed
+
+- Removed unmaintained Linux application backends and bundles, Nix packaging,
+  generated Nix dependency files, and the Nix installation hook. Windows and
+  Apple Silicon macOS work are retained. Existing users should read
+  [platform support](docs/platform-support.md) before updating source revisions.
+
+## 0.6.5 - 2026-10-21
+
+A Windows security release based on 0.6.0.
+
+### Security
+
+- The self-contained Windows installer uses WebView2 155.0.4283.62.
+
+## 0.6.0 - 2026-09-01
+
+A reliability release for Windows x64, with the preparation for a signed and
+notarized DMG for Apple Silicon Macs running macOS 11 or later. The DMG was not
+published. The release also reduces startup races and failure leaks in permissions, shortcuts,
 settings, audio, transcription, and transcript delivery. Windows x64 remains
 supported.
 
@@ -20,7 +71,7 @@ supported.
 
 - An Apple Silicon macOS release path with Developer ID signing, Apple
   notarization, a stapled DMG ticket, checksums, an SBOM, and GitHub build
-  provenance.
+  provenance. Publication waits for the clean-Mac and remote candidate gates.
 - Platform-aware downloads and SHA-256 instructions on the AudioBud website.
 - A single macOS permission controller for Microphone and Accessibility state,
   including retry, focus refresh, and revoked-permission handling.
@@ -34,19 +85,14 @@ supported.
   send input to a different window. The transcript stays available in history
   and clipboard when copying is enabled. Per-application output profiles are
   not part of this experimental gate.
-- The macOS artifact requires version 11 or later and is Apple Silicon
-  only. Intel Mac and Linux builds are not validated.
+- The planned macOS artifact requires version 11 or later and is Apple Silicon
+  only. Intel Mac builds are not validated.
 - macOS updates are manual. Windows NSIS builds keep the signed in-app update
   channel.
 - Model recommendations are now system-specific. macOS recommends Whisper
   Turbo with Metal acceleration, while Windows keeps Parakeet V3 with
   DirectML. Parakeet remains available for CPU inference on macOS.
 - The direct macOS paste option is migrated to supported clipboard delivery.
-- Command-line startup uses one fixed parser, clipboard operations use one
-  owned backend, and each webview imports only its generated command contract.
-- The effective transcription language now stays attached through filtering,
-  formatting, history retries, and correction learning. English-only text
-  rules no longer run when the output language is unknown or non-English.
 - Git dependencies are pinned to exact revisions for repeatable builds.
 - The release workflow tests the full codebase before it exposes signing
   credentials, then verifies signatures, notarization, architecture, bundled
@@ -63,8 +109,6 @@ supported.
   panics, which prevents stuck Command, Control, or Shift keys.
 - Model loading, audio stream replacement, mute changes, and settings startup
   now report failures without leaving partial state or duplicate listeners.
-- A repeated delivery job for the same dictation is stopped before it can touch
-  the clipboard, keyboard, or target window.
 - The macOS DMG is notarized and stapled separately after Tauri notarizes the
   app bundle. Gatekeeper now accepts both the app and the DMG.
 
@@ -75,10 +119,10 @@ supported.
 
 ### Performance
 
-- The tested macOS binary was about 4.7% smaller than the v0.5.0 baseline, and
-  its measured idle memory use was about 4.4% lower on the test Mac.
-- The settings and recording webviews are created only when they are needed,
-  which removes both hidden windows from the normal background startup path.
+- The pre-final local candidate binary was about 4.7% smaller than the v0.5.0
+  baseline, and its measured idle memory use was about 4.4% lower on the test
+  Mac. Final release values will replace these figures after the exact-tree
+  build.
 
 ## 0.5.0 - 2026-08-27
 

@@ -299,7 +299,7 @@
       "acceleration": {
         "whisper": {
           "title": "Accélération Whisper",
-          "description": "Accélération matérielle pour les modèles Whisper. Auto utilise le GPU si disponible (Metal sur macOS, Vulkan sur Windows/Linux)."
+          "description": "Accélération matérielle pour les modèles Whisper. Auto utilise le GPU si disponible (Metal sur macOS, Vulkan sur Windows)."
         },
         "ort": {
           "title": "Accélération ONNX",
@@ -325,7 +325,7 @@
       },
       "overlay": {
         "title": "Position de la fenêtre d'enregistrement",
-        "description": "Afficher un retour visuel pendant l'enregistrement et la transcription. Sur Linux, 'Aucune' est recommandé.",
+        "description": "Afficher un retour visuel pendant l'enregistrement et la transcription.",
         "options": {
           "none": "Aucune",
           "bottom": "Bas",
@@ -384,13 +384,6 @@
         "tooLong": "Le nom de l'application doit faire moins de {{max}} caractères",
         "remove": "Retirer les réglages de sortie de {{app}}"
       },
-      "typingTool": {
-        "title": "Outil de frappe",
-        "description": "Choisissez quel outil de frappe Linux utiliser pour la méthode de collage direct. Auto détectera et utilisera automatiquement le meilleur outil disponible pour votre système.",
-        "options": {
-          "auto": "Auto (Recommandé)"
-        }
-      },
       "clipboardHandling": {
         "title": "Gestion du presse-papiers",
         "description": "Ne pas modifier le presse-papiers préserve le contenu actuel de votre presse-papiers après la transcription. Copier dans le presse-papiers laisse le résultat de la transcription dans votre presse-papiers après le collage.",
@@ -401,7 +394,7 @@
       },
       "autoSubmit": {
         "title": "Envoi automatique",
-        "description": "Envoie automatiquement la combinaison de touches sélectionnée après l'insertion du texte. Cmd+Enter s'applique sur macOS, tandis que Windows/Linux utilisent Super+Enter.",
+        "description": "Envoie automatiquement la combinaison de touches sélectionnée après l'insertion du texte. Cmd+Enter s'applique sur macOS, tandis que Windows utilisent Super+Enter.",
         "options": {
           "off": "Désactivé",
           "enter": "Entrée",
@@ -471,7 +464,9 @@
           "added_other": "{{count}} mots ajoutés",
           "skippedDuplicates": "{{count}} déjà dans votre liste",
           "skippedCap": "{{count}} au-delà de la limite de {{cap}} mots",
-          "skippedInvalid": "{{count}} trop longs",
+          "skippedInvalid_one": "{{count}} trop long",
+          "skippedInvalid_many": "{{count}} trop longs",
+          "skippedInvalid_other": "{{count}} trop longs",
           "readError": "Impossible de lire ce fichier"
         }
       },
@@ -502,7 +497,9 @@
           "refresh": "Actualiser les suggestions",
           "loading": "Analyse de l'historique...",
           "empty": "Aucune nouvelle suggestion pour l'instant. Dictez davantage, puis actualisez.",
-          "count": "vu {{count}} fois",
+          "count_one": "vu {{count}} fois",
+          "count_many": "vu {{count}} fois",
+          "count_other": "vu {{count}} fois",
           "accept": "Ajouter",
           "dismiss": "Ignorer",
           "dismissLabel": "Ignorer la suggestion {{word}}"
@@ -610,7 +607,8 @@
       "retranscribe": "Re-transcrire",
       "retranscribeError": "Impossible de re-transcrire. Veuillez réessayer.",
       "transcribing": "Transcription en cours...",
-      "transcriptionFailed": "La transcription a échoué. Vous pouvez re-transcrire en utilisant l'icône de réessai."
+      "transcriptionFailed": "La transcription a échoué. Vous pouvez re-transcrire en utilisant l'icône de réessai.",
+      "removedNextRecording": "Sera supprimé lors de l'ajout de votre prochain enregistrement. Enregistrez-le avec l'étoile pour le conserver."
     },
     "debug": {
       "title": "Débogage",
@@ -826,14 +824,14 @@
     "micPermissionDenied": {
       "generic": "L'accès au microphone a été refusé par le système d'exploitation. Veuillez accorder l'autorisation du microphone dans les paramètres système.",
       "windows": "Activez l'accès au microphone dans Paramètres → Confidentialité et sécurité → Microphone (y compris l'accès des applications de bureau).",
-      "macos": "Accordez l'accès au microphone dans Réglages du système → Confidentialité et sécurité → Microphone.",
-      "linux": "Accordez l'accès au microphone dans les paramètres de son ou de confidentialité de votre système."
+      "macos": "Accordez l'accès au microphone dans Réglages du système → Confidentialité et sécurité → Microphone."
     },
     "noInputDeviceTitle": "Aucun microphone trouvé",
     "noInputDevice": "Aucun périphérique d'entrée audio n'a été détecté. Veuillez connecter un microphone ou un casque et réessayer.",
     "recordingFailed": "Échec du démarrage de l'enregistrement : {{error}}",
     "modelLoadFailed": "Échec du chargement du modèle : {{model}}",
     "modelLoadFailedUnknown": "modèle inconnu",
+    "whisperModelPathNotUtf8": "Les modèles Whisper ne peuvent pas se charger depuis ce dossier, car son chemin contient des caractères qu'ils ne savent pas lire. Choisissez un modèle Parakeet ou réinstallez AudioBud en mode portable dans un dossier comme C:\\AudioBud.",
     "pasteFailedTitle": "Échec du collage du texte",
     "pasteFailed": "Le texte n'a pas pu être collé dans l'application active.",
     "targetLockLostTitle": "La fenêtre épinglée a disparu",
@@ -842,6 +840,7 @@
     "targetWindowGone": "La fenêtre dans laquelle vous avez dicté s'est fermée avant qu'AudioBud puisse coller le texte. Votre réglage d'épinglage actuel est inchangé.",
     "transcriptionErrorTitle": "Échec de la transcription",
     "transcriptionErrorGeneric": "L’enregistrement n’a pas pu être transcrit. Réessayez ou choisissez un autre modèle.",
+    "modelStillLoading": "Le modèle est encore en cours de chargement. Patientez un instant, puis réessayez.",
     "transcriptionTimeoutTitle": "Délai de transcription dépassé",
     "transcriptionTimeout": "Le moteur n'a pas répondu après {{seconds}} secondes et semble bloqué. Redémarrez AudioBud si cela se reproduit.",
     "parakeetInputTooLong": "Cet enregistrement dure {{duration}}. Parakeet ne peut pas transcrire les enregistrements de plus d'environ 6:30, car la suite de l'audio serait omise sans avertissement. Utilisez un modèle Whisper pour les longs enregistrements.",

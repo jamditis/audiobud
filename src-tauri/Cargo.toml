@@ -1,6 +1,6 @@
 [package]
 name = "audiobud"
-version = "0.6.0"
+version = "0.6.7"
 description = "AudioBud - local voice dictation"
 authors = ["Joe Amditis"]
 edition = "2021"
@@ -58,7 +58,7 @@ rubato = "0.16.2"
 hound = "3.5.1"
 log = "0.4.25"
 env_filter = "0.1.0"
-tokio = "1.43.0"
+tokio = { version = "1.43.0", features = ["rt", "time"] }
 vad-rs = { git = "https://github.com/cjpais/vad-rs", rev = "2a412ed858695b9251f3f5a1a20d95b59fa7c498", default-features = false }
 enigo = "0.6.1"
 rodio = { git = "https://github.com/cjpais/rodio.git", rev = "fed30292db417cb95305c118c0e1d804fb74cbff", default-features = false, features = ["playback", "wav"] }
@@ -115,10 +115,6 @@ transcribe-rs = { version = "0.3.3", features = ["whisper-metal"] }
 # Public-AppKit window behaviors for the no-panel App Store overlay.
 objc2 = "0.6"
 
-[target.'cfg(target_os = "linux")'.dependencies]
-gtk-layer-shell = { version = "0.8", features = ["v0_6"] }
-gtk = "0.18"
-transcribe-rs = { version = "0.3.3", features = ["whisper-vulkan"] }
 
 [patch.crates-io]
 tauri-runtime = { git = "https://github.com/cjpais/tauri.git", rev = "ad9ba9448b82b1a1628333ae06459e4def470db3" }

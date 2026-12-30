@@ -299,7 +299,7 @@
       "acceleration": {
         "whisper": {
           "title": "Whisper 加速",
-          "description": "Whisper 模型的硬體加速。自動模式在可用時使用 GPU（macOS 上使用 Metal，Windows/Linux 上使用 Vulkan）。"
+          "description": "Whisper 模型的硬體加速。自動模式在可用時使用 GPU（macOS 上使用 Metal，Windows 上使用 Vulkan）。"
         },
         "ort": {
           "title": "ONNX 加速",
@@ -325,7 +325,7 @@
       },
       "overlay": {
         "title": "懸浮窗位置",
-        "description": "在錄製和轉錄期間顯示視覺回饋懸浮窗。在 Linux 上建議選擇「無」",
+        "description": "在錄製和轉錄期間顯示視覺回饋懸浮窗。",
         "options": {
           "none": "無",
           "bottom": "底部",
@@ -384,13 +384,6 @@
         "tooLong": "應用程式名稱需少於 {{max}} 個字元",
         "remove": "移除 {{app}} 的輸出設定"
       },
-      "typingTool": {
-        "title": "輸入工具",
-        "description": "選擇在直接貼上方式下使用的 Linux 輸入工具。選擇自動會自動偵測並使用系統中可用的最佳工具",
-        "options": {
-          "auto": "自動（推薦）"
-        }
-      },
       "clipboardHandling": {
         "title": "剪貼簿處理",
         "description": "不修改剪貼簿將在轉錄後保留目前剪貼簿內容。複製到剪貼簿會在貼上後將轉錄結果留在剪貼簿中",
@@ -401,7 +394,7 @@
       },
       "autoSubmit": {
         "title": "自動送出",
-        "description": "插入文字後自動發送指定的按鍵組合。macOS 為 Cmd+Enter，Windows/Linux 為 Super+Enter",
+        "description": "插入文字後自動發送指定的按鍵組合。macOS 為 Cmd+Enter，Windows 為 Super+Enter",
         "options": {
           "off": "關閉",
           "enter": "Enter",
@@ -471,7 +464,8 @@
           "added_other": "已新增 {{count}} 個詞",
           "skippedDuplicates": "{{count}} 個已在您的清單中",
           "skippedCap": "{{count}} 個超過 {{cap}} 個詞的上限",
-          "skippedInvalid": "{{count}} 個過長",
+          "skippedInvalid_one": "{{count}} 個過長",
+          "skippedInvalid_other": "{{count}} 個過長",
           "readError": "無法讀取該檔案"
         }
       },
@@ -502,7 +496,8 @@
           "refresh": "重新整理建議",
           "loading": "正在掃描歷史紀錄...",
           "empty": "目前沒有新的建議。多聽寫一些後再重新整理。",
-          "count": "出現 {{count}} 次",
+          "count_one": "出現 {{count}} 次",
+          "count_other": "出現 {{count}} 次",
           "accept": "新增",
           "dismiss": "忽略",
           "dismissLabel": "忽略建議 {{word}}"
@@ -610,7 +605,8 @@
       "retranscribe": "重新轉錄",
       "retranscribeError": "重新轉錄失敗，請重試。",
       "transcribing": "轉錄中...",
-      "transcriptionFailed": "轉錄失敗。您可以使用重試圖示重新轉錄。"
+      "transcriptionFailed": "轉錄失敗。您可以使用重試圖示重新轉錄。",
+      "removedNextRecording": "將在您下次新增錄音時移除。點選星號儲存即可保留。"
     },
     "debug": {
       "title": "偵錯",
@@ -826,14 +822,14 @@
     "micPermissionDenied": {
       "generic": "作業系統拒絕了麥克風存取。請在系統設定中授予麥克風權限。",
       "windows": "在設定 → 隱私與安全性 → 麥克風（包括桌面應用程式存取）中啟用麥克風存取。",
-      "macos": "在系統設定 → 隱私與安全性 → 麥克風中授予麥克風存取權限。",
-      "linux": "在系統的聲音或隱私設定中授予麥克風存取權限。"
+      "macos": "在系統設定 → 隱私與安全性 → 麥克風中授予麥克風存取權限。"
     },
     "noInputDeviceTitle": "找不到麥克風",
     "noInputDevice": "未偵測到音訊輸入裝置。請連接麥克風或耳機後重試。",
     "recordingFailed": "錄音啟動失敗: {{error}}",
     "modelLoadFailed": "載入模型失敗: {{model}}",
     "modelLoadFailedUnknown": "未知模型",
+    "whisperModelPathNotUtf8": "無法從此資料夾載入 Whisper 模型，因為其路徑包含無法讀取的字元。請選擇 Parakeet 模型，或以可攜模式將 AudioBud 重新安裝到 C:\\AudioBud 等資料夾。",
     "pasteFailedTitle": "貼上文字失敗",
     "pasteFailed": "無法將文字貼上至目前作用中的應用程式。",
     "targetLockLostTitle": "鎖定的視窗已關閉",
@@ -842,6 +838,7 @@
     "targetWindowGone": "你聽寫的視窗在 AudioBud 貼上文字前已關閉。目前的鎖定設定沒有變更。",
     "transcriptionErrorTitle": "轉錄失敗",
     "transcriptionErrorGeneric": "無法轉錄這段錄音。請再試一次或選擇其他模型。",
+    "modelStillLoading": "模型仍在載入中。請稍候片刻再試一次。",
     "transcriptionTimeoutTitle": "轉錄逾時",
     "transcriptionTimeout": "引擎在 {{seconds}} 秒後仍未回應，可能已卡住。如果持續發生，請重新啟動 AudioBud。",
     "parakeetInputTooLong": "這段錄音長度為 {{duration}}。Parakeet 無法轉錄超過約 6:30 的錄音，之後的音訊會在沒有提示的情況下被省略。長錄音請使用 Whisper 模型。",

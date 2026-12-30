@@ -299,7 +299,7 @@
       "acceleration": {
         "whisper": {
           "title": "האצת Whisper",
-          "description": "האצת חומרה למודלי Whisper. מצב אוטומטי משתמש ב-GPU אם זמין (Metal ב-macOS, Vulkan ב-Windows/Linux)."
+          "description": "האצת חומרה למודלי Whisper. מצב אוטומטי משתמש ב-GPU אם זמין (Metal ב-macOS, Vulkan ב-Windows)."
         },
         "ort": {
           "title": "האצת ONNX",
@@ -384,13 +384,6 @@
         "tooLong": "שם האפליקציה חייב להיות קצר מ־{{max}} תווים",
         "remove": "הסרת הגדרות הפלט של {{app}}"
       },
-      "typingTool": {
-        "title": "כלי הקלדה",
-        "description": "בחר איזה כלי הקלדה בלינוקס ישמש עבור הדבקה ישירה. מצב אוטומטי יזהה וישתמש בכלי המתאים ביותר למערכת שלך.",
-        "options": {
-          "auto": "אוטומטי (מומלץ)"
-        }
-      },
       "clipboardHandling": {
         "title": "התנהגות הלוח",
         "description": "אל תשנה את הלוח ישמור על תוכן הלוח הנוכחי שלך אחרי התמלול. העתק ללוח ישאיר את תוצאת התמלול בלוח אחרי ההדבקה.",
@@ -401,7 +394,7 @@
       },
       "autoSubmit": {
         "title": "שליחה אוטומטית",
-        "description": "שלח אוטומטית את צירוף המקשים שנבחר אחרי הכנסת הטקסט. ב-macOS יופעל Cmd+Enter, וב-Windows/Linux יופעל Super+Enter.",
+        "description": "שלח אוטומטית את צירוף המקשים שנבחר אחרי הכנסת הטקסט. ב-macOS יופעל Cmd+Enter, וב-Windows יופעל Super+Enter.",
         "options": {
           "off": "כבוי",
           "enter": "Enter",
@@ -472,7 +465,9 @@
           "added_other": "נוספו {{count}} מילים",
           "skippedDuplicates": "{{count}} כבר ברשימה שלך",
           "skippedCap": "{{count}} מעבר למגבלת {{cap}} המילים",
-          "skippedInvalid": "{{count}} ארוכות מדי",
+          "skippedInvalid_one": "{{count}} ארוכה מדי",
+          "skippedInvalid_two": "{{count}} ארוכות מדי",
+          "skippedInvalid_other": "{{count}} ארוכות מדי",
           "readError": "לא הצלחנו לקרוא את הקובץ"
         }
       },
@@ -503,7 +498,9 @@
           "refresh": "רענן הצעות",
           "loading": "סורק היסטוריה...",
           "empty": "עדיין אין הצעות חדשות. הכתב עוד, ואז רענן.",
-          "count": "נראתה {{count}} פעמים",
+          "count_one": "נראתה {{count}} פעם",
+          "count_two": "נראתה {{count}} פעמים",
+          "count_other": "נראתה {{count}} פעמים",
           "accept": "הוסף",
           "dismiss": "דחה",
           "dismissLabel": "דחה את ההצעה {{word}}"
@@ -612,7 +609,8 @@
       "retranscribe": "תמלל מחדש",
       "retranscribeError": "תמלול מחדש נכשל. נסה שוב.",
       "transcribing": "מתמלל...",
-      "transcriptionFailed": "התמלול נכשל. אפשר לתמלל מחדש באמצעות אייקון הניסיון החוזר."
+      "transcriptionFailed": "התמלול נכשל. אפשר לתמלל מחדש באמצעות אייקון הניסיון החוזר.",
+      "removedNextRecording": "תוסר כשההקלטה הבאה שלך תתווסף. שמור אותה בעזרת הכוכב כדי להשאיר אותה."
     },
     "debug": {
       "title": "ניפוי שגיאות",
@@ -828,14 +826,14 @@
     "micPermissionDenied": {
       "generic": "מערכת ההפעלה חסמה את הגישה למיקרופון. תן הרשאת מיקרופון בהגדרות המערכת.",
       "windows": "הפעל גישה למיקרופון ב-Settings > Privacy & security > Microphone, כולל גישה לאפליקציות שולחן עבודה.",
-      "macos": "תן גישה למיקרופון ב-System Settings > Privacy & Security > Microphone.",
-      "linux": "תן גישה למיקרופון דרך הגדרות השמע או הפרטיות במערכת שלך."
+      "macos": "תן גישה למיקרופון ב-System Settings > Privacy & Security > Microphone."
     },
     "noInputDeviceTitle": "לא נמצא מיקרופון",
     "noInputDevice": "לא זוהה התקן קלט שמע. חבר מיקרופון או אוזנייה ונסה שוב.",
     "recordingFailed": "הפעלת ההקלטה נכשלה: {{error}}",
     "modelLoadFailed": "טעינת המודל נכשלה: {{model}}",
     "modelLoadFailedUnknown": "מודל לא ידוע",
+    "whisperModelPathNotUtf8": "מודלי Whisper לא יכולים להיטען מהתיקייה הזו כי הנתיב שלה כולל תווים שהם לא יכולים לקרוא. בחר מודל Parakeet, או התקן מחדש את AudioBud במצב נייד בתיקייה כמו C:\\AudioBud.",
     "pasteFailedTitle": "ההדבקה נכשלה",
     "pasteFailed": "לא ניתן היה להדביק את הטקסט ביישום הפעיל.",
     "targetLockLostTitle": "החלון הנעול נסגר",
@@ -844,6 +842,7 @@
     "targetWindowGone": "החלון שאליו הכתבת נסגר לפני ש-AudioBud הספיק להדביק את הטקסט. הגדרת ההצמדה הנוכחית שלך לא השתנתה.",
     "transcriptionErrorTitle": "התמלול נכשל",
     "transcriptionErrorGeneric": "לא ניתן היה לתמלל את ההקלטה. נסו שוב או בחרו מודל אחר.",
+    "modelStillLoading": "המודל עדיין נטען. המתן רגע ונסה שוב.",
     "transcriptionTimeoutTitle": "התמלול חרג מהזמן",
     "transcriptionTimeout": "המנוע לא הגיב אחרי {{seconds}} שניות וייתכן שהוא תקוע. הפעל מחדש את AudioBud אם זה ממשיך לקרות.",
     "parakeetInputTooLong": "אורך ההקלטה הוא {{duration}}. ‏Parakeet לא יכול לתמלל הקלטות ארוכות מכ־6:30, כי האודיו שבהמשך יושמט ללא התראה. יש להשתמש במודל Whisper להקלטות ארוכות.",

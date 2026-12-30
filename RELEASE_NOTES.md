@@ -1,78 +1,42 @@
-# AudioBud v0.6.0 release notes
+# AudioBud v0.6.7 release notes
 
-AudioBud v0.6.0 provides the first supported Mac release and hardens the shared
-app for Windows and macOS.
+This Windows release protects your dictations from loss and makes the History
+page show what is really saved.
+
+## What is fixed
+
+- **Your transcript is saved first.** AudioBud now writes each transcript to
+  history before it sends the text to another app. If you quit or the paste
+  fails, the text is still in history.
+- **History shows every saved entry.** The page no longer looks empty after a
+  cleanup removes the entries that were loaded.
+- **Cleanup marks are correct.** The page marks the exact entries that the next
+  recording will remove. Star an entry to keep it.
+- **A transcription no longer unloads a model that another one is using.**
+- **A slow model load is no longer reported as a failed transcription.**
+- **Parakeet recovers better from repeated letters and words.**
+- **Uninstalling after an update leaves nothing in the app folder.**
 
 ## What is new
 
-- The release supports Apple Silicon Macs running macOS 11 or later
-  with a signed and notarized Developer ID DMG.
-- Whisper Turbo is the recommended Mac model and uses Metal acceleration.
-  Whisper Small is the lighter option. Parakeet remains available through CPU
-  inference and does not require NVIDIA hardware.
-- macOS permission checks now stay in sync with Microphone and Accessibility
-  access, including access that is later revoked.
-- Shortcut, settings, slider, input, audio, and model-loading failures now
-  recover without duplicate listeners, stale state, or stuck modifier keys.
-- AudioBud creates the settings and recording windows only when they are
-  needed, so a normal background launch does less work.
-- Text formatting, history retries, and correction learning now use the
-  transcription's effective language. English-only rules skip unknown and
-  non-English output.
-- Repeated delivery jobs for one dictation are stopped before they can touch
-  the clipboard, keyboard, or target window.
-- The tested macOS binary was about 4.7% smaller than the v0.5.0
-  baseline. Its measured idle memory use was about 4.4% lower on the test Mac.
-- Release assets include SHA-256 checksums, an SPDX SBOM, and GitHub build
-  provenance.
+- New built-in post-processing prompts appear after the update.
+- A warning explains what to do when your processor cannot run Whisper on the
+  graphics card.
 
-## Downloads
+## Download
 
-- macOS: `AudioBud_<version>_macos_aarch64.dmg`
-- Windows setup: `AudioBud_<version>_x64-setup.exe`
-- Windows MSI: `AudioBud_<version>_x64_en-US.msi`
+- `AudioBud_0.6.7_x64-setup.exe` is the normal installer.
+- `AudioBud_0.6.7_x64_en-US.msi` is the MSI installer.
+- `AudioBud_0.6.7_x64-portable-webview-setup.exe` includes its own WebView2
+  runtime.
 
-The Mac DMG is for Apple Silicon. No Intel Mac build is included. Linux builds
-are not validated for this release.
-
-## Install on macOS
-
-1. Open the DMG.
-2. Drag AudioBud to Applications.
-3. Open AudioBud from Applications.
-4. Grant Microphone and Accessibility permissions when asked.
-5. Select or download a local transcription model. Whisper Turbo is the Mac
-   recommendation; Whisper Small uses less disk space and memory.
-
-macOS updates are manual in v0.6.0. Use the release link in the app footer,
-download the next DMG, and replace AudioBud in Applications.
-
-## Install on Windows
-
-Use the setup executable for a normal or portable install. Windows NSIS builds
-continue to use AudioBud's signed in-app update feed. The Microsoft Store still
-serves v0.4.4 until the separate v0.6.0 Partner Center update is tested,
-submitted, and accepted.
-
-## Verify a download
-
-Compare Windows installers against `SHA256SUMS.txt` and the Mac DMG against
-`SHA256SUMS-macos.txt` on the GitHub release. Windows users must also verify the
-Authenticode publisher. Mac users must confirm that Gatekeeper accepts the DMG
-and that its notarization ticket validates. The full commands are in
-[README.md](README.md#verify-your-download).
+All installers are signed, and `SHA256SUMS.txt` lists their checksums. If you
+already have AudioBud from GitHub, the app can update itself. The Microsoft
+Store version updates separately. This release has no Mac download.
 
 ## Known limits
 
-- Experimental output targeting is Windows-only and off by default. Windows
-  can refuse to activate the selected window. If this occurs, AudioBud does not
-  send input to a different window. The transcript stays available in history
-  and clipboard when copying is enabled.
-- Apple Intelligence post-processing is optional and depends on Apple's own
-  availability checks. It is not required for local transcription.
-- A native macOS shortcut constructor that never returns can outlive its
-  five-second caller timeout. AudioBud continues startup, but only the upstream
-  native library can end that detached call.
-- macOS updates are manual. The in-app updater is enabled for Windows NSIS
-  builds only.
-- Intel Mac and Linux builds are not validated.
+Experimental output targeting remains Windows-only and off by default. Windows
+can refuse to activate the selected window. If that happens, AudioBud does not
+send input to a different window. The transcript stays available in history
+and clipboard when copying is enabled.

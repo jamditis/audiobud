@@ -299,7 +299,7 @@
       "acceleration": {
         "whisper": {
           "title": "Whisper アクセラレーション",
-          "description": "Whisper モデルのハードウェアアクセラレーション。自動モードでは利用可能な場合 GPU を使用します（macOS では Metal、Windows/Linux では Vulkan）。"
+          "description": "Whisper モデルのハードウェアアクセラレーション。自動モードでは利用可能な場合 GPU を使用します（macOS では Metal、Windows では Vulkan）。"
         },
         "ort": {
           "title": "ONNX アクセラレーション",
@@ -325,7 +325,7 @@
       },
       "overlay": {
         "title": "オーバーレイ位置",
-        "description": "録音と文字起こし中に視覚的なフィードバックオーバーレイを表示。Linuxでは「なし」を推奨。",
+        "description": "録音と文字起こし中に視覚的なフィードバックオーバーレイを表示。",
         "options": {
           "none": "なし",
           "bottom": "下",
@@ -384,13 +384,6 @@
         "tooLong": "アプリ名は {{max}} 文字未満にしてください",
         "remove": "{{app}} の出力設定を削除"
       },
-      "typingTool": {
-        "title": "タイピングツール",
-        "description": "直接貼り付け方式で使用する Linux のタイピングツールを選択します。Auto は自動的に最適なツールを検出して使用します。",
-        "options": {
-          "auto": "Auto（推奨）"
-        }
-      },
       "clipboardHandling": {
         "title": "クリップボードの処理",
         "description": "クリップボードを変更しないを選択すると、文字起こし後も現在のクリップボード内容が保持されます。クリップボードにコピーを選択すると、貼り付け後も文字起こし結果がクリップボードに残ります。",
@@ -401,7 +394,7 @@
       },
       "autoSubmit": {
         "title": "自動送信",
-        "description": "テキスト挿入後に選択したキーの組み合わせを自動的に送信します。macOSではCmd+Enter、Windows/LinuxではSuper+Enterが適用されます。",
+        "description": "テキスト挿入後に選択したキーの組み合わせを自動的に送信します。macOSではCmd+Enter、WindowsではSuper+Enterが適用されます。",
         "options": {
           "off": "オフ",
           "enter": "Enter",
@@ -471,7 +464,8 @@
           "added_other": "{{count}}語を追加しました",
           "skippedDuplicates": "{{count}}語はすでにリストにあります",
           "skippedCap": "{{count}}語は{{cap}}語の上限を超えています",
-          "skippedInvalid": "{{count}}語は長すぎます",
+          "skippedInvalid_one": "{{count}}語は長すぎます",
+          "skippedInvalid_other": "{{count}}語は長すぎます",
           "readError": "そのファイルを読み込めませんでした"
         }
       },
@@ -502,7 +496,8 @@
           "refresh": "提案を更新",
           "loading": "履歴をスキャン中...",
           "empty": "まだ新しい提案はありません。もう少し使ってから更新してください。",
-          "count": "{{count}}回検出",
+          "count_one": "{{count}}回検出",
+          "count_other": "{{count}}回検出",
           "accept": "追加",
           "dismiss": "非表示",
           "dismissLabel": "提案「{{word}}」を非表示にする"
@@ -610,7 +605,8 @@
       "retranscribe": "再文字起こし",
       "retranscribeError": "再文字起こしに失敗しました。もう一度お試しください。",
       "transcribing": "文字起こし中...",
-      "transcriptionFailed": "文字起こしに失敗しました。リトライアイコンを使用して再文字起こしできます。"
+      "transcriptionFailed": "文字起こしに失敗しました。リトライアイコンを使用して再文字起こしできます。",
+      "removedNextRecording": "次の録音が追加されたときに削除されます。残すには星アイコンで保存してください。"
     },
     "debug": {
       "title": "デバッグ",
@@ -826,14 +822,14 @@
     "micPermissionDenied": {
       "generic": "オペレーティングシステムによりマイクへのアクセスが拒否されました。システム設定でマイクの許可を付与してください。",
       "windows": "設定 → プライバシーとセキュリティ → マイク（デスクトップアプリのアクセスを含む）でマイクへのアクセスを有効にしてください。",
-      "macos": "システム設定 → プライバシーとセキュリティ → マイクでマイクへのアクセスを許可してください。",
-      "linux": "システムのサウンドまたはプライバシー設定でマイクへのアクセスを許可してください。"
+      "macos": "システム設定 → プライバシーとセキュリティ → マイクでマイクへのアクセスを許可してください。"
     },
     "noInputDeviceTitle": "マイクが見つかりません",
     "noInputDevice": "オーディオ入力デバイスが検出されませんでした。マイクまたはヘッドセットを接続してから再試行してください。",
     "recordingFailed": "録音の開始に失敗しました: {{error}}",
     "modelLoadFailed": "モデルの読み込みに失敗しました: {{model}}",
     "modelLoadFailedUnknown": "不明なモデル",
+    "whisperModelPathNotUtf8": "このフォルダーのパスに読み取れない文字が含まれているため、Whisper モデルを読み込めません。Parakeet モデルを選ぶか、C:\\AudioBud などのフォルダーにポータブルモードで AudioBud を再インストールしてください。",
     "pasteFailedTitle": "テキストの貼り付けに失敗しました",
     "pasteFailed": "アクティブなアプリケーションにテキストを貼り付けられませんでした。",
     "targetLockLostTitle": "固定したウィンドウがありません",
@@ -842,6 +838,7 @@
     "targetWindowGone": "音声入力していたウィンドウが、AudioBud がテキストを貼り付ける前に閉じられました。現在の固定設定は変わっていません。",
     "transcriptionErrorTitle": "文字起こしに失敗しました",
     "transcriptionErrorGeneric": "録音を文字起こしできませんでした。もう一度試すか、別のモデルを選択してください。",
+    "modelStillLoading": "モデルはまだ読み込み中です。少し待ってから、もう一度お試しください。",
     "transcriptionTimeoutTitle": "文字起こしがタイムアウトしました",
     "transcriptionTimeout": "エンジンが{{seconds}}秒応答せず、停止している可能性があります。この状態が続く場合はAudioBudを再起動してください。",
     "parakeetInputTooLong": "この録音の長さは{{duration}}です。Parakeetは約6分30秒を超える録音を文字起こしできず、それ以降の音声は通知なく省略されます。長い録音にはWhisperモデルを使用してください。",

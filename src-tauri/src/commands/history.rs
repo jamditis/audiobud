@@ -22,6 +22,16 @@ pub async fn get_history_entries(
         .map_err(|e| e.to_string())
 }
 
+/// Ids of the entries that the next recording will remove.
+#[tauri::command]
+#[specta::specta]
+pub async fn get_history_trim_ids(
+    _app: AppHandle,
+    history_manager: State<'_, Arc<HistoryManager>>,
+) -> Result<Vec<i64>, String> {
+    history_manager.next_trim_ids().map_err(|e| e.to_string())
+}
+
 #[tauri::command]
 #[specta::specta]
 pub async fn toggle_history_entry_saved(
@@ -92,13 +102,10 @@ pub async fn retry_history_entry_transcription(
     // Watchdog (issue #58): a wedged engine must fail this command instead of
     // leaving the frontend awaiting it forever. The error string surfaces
     // through the command's normal Result path.
-    let tm = Arc::clone(&transcription_manager);
     let watchdog_timeout = transcription_watchdog_timeout(samples.len(), WHISPER_SAMPLE_RATE);
-    let transcribed = match tauri::async_runtime::spawn_blocking(move || {
-        tm.transcribe_with_watchdog(samples, watchdog_timeout)
-    })
-    .await
-    .map_err(|e| format!("Transcription task panicked: {}", e))?
+    let transcribed = match transcription_manager
+        .transcribe_with_watchdog(samples, watchdog_timeout)
+        .await
     {
         WatchdogOutcome::Completed(result) => result.map_err(|e| e.to_string())?,
         WatchdogOutcome::TimedOut => {

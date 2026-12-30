@@ -242,8 +242,24 @@ impl HistoryManager {
         &self.recordings_dir
     }
 
+    /// Whether the retention settings let a new, unstarred entry stay.
+    pub fn keeps_history(&self) -> bool {
+        Self::settings_keep_history(
+            crate::settings::get_recording_retention_period(&self.app_handle),
+            crate::settings::get_history_limit(&self.app_handle),
+        )
+    }
+
+    fn settings_keep_history(
+        retention_period: crate::settings::RecordingRetentionPeriod,
+        history_limit: usize,
+    ) -> bool {
+        retention_period != crate::settings::RecordingRetentionPeriod::PreserveLimit
+            || history_limit > 0
+    }
+
     /// Save a new history entry to the database.
-    /// The WAV file should already have been written to the recordings directory.
+    /// The WAV file can be missing when its write failed; the text is still kept.
     pub fn save_entry(
         &self,
         file_name: String,
@@ -290,6 +306,25 @@ impl HistoryManager {
             true,
             true,
         )
+    }
+
+    /// Star an entry whose text the delivery queue refused, so that cleanup
+    /// cannot remove the user's only copy. Fails when the row is gone.
+    pub fn star_entry(&self, id: i64) -> Result<()> {
+        let entry = Self::star_entry_with_conn(&self.get_connection()?, id)?;
+        if let Err(e) = (HistoryUpdatePayload::Updated { entry }).emit(&self.app_handle) {
+            error!("Failed to emit history-updated event: {}", e);
+        }
+        Ok(())
+    }
+
+    fn star_entry_with_conn(conn: &Connection, id: i64) -> Result<HistoryEntry> {
+        Ok(conn.query_row(
+            "UPDATE transcription_history SET saved = 1 WHERE id = ?1
+             RETURNING id, file_name, timestamp, saved, title, transcription_text, post_processed_text, post_process_prompt, post_process_requested, raw_requested",
+            params![id],
+            Self::map_history_entry,
+        )?)
     }
 
     #[allow(clippy::too_many_arguments)]
@@ -348,8 +383,22 @@ impl HistoryManager {
 
         debug!("Saved history entry with id {}", entry.id);
 
-        if cleanup {
-            self.cleanup_old_entries()?;
+        // The row is stored, so a cleanup failure must not report a failed
+        // save: the caller would then write the transcript a second time.
+        let trimmed_ids = if cleanup {
+            self.cleanup_old_entries().unwrap_or_else(|e| {
+                error!("Failed to trim history after a save: {}", e);
+                Vec::new()
+            })
+        } else {
+            Vec::new()
+        };
+
+        // A history limit of zero deletes the new row in the same cleanup.
+        // Its Deleted event has already gone out, so an Added event now
+        // would leave a row on the History page that no longer exists.
+        if trimmed_ids.contains(&entry.id) {
+            return Ok(entry);
         }
 
         // Emit typed event for real-time frontend updates
@@ -412,7 +461,8 @@ impl HistoryManager {
         Ok(entry)
     }
 
-    pub fn cleanup_old_entries(&self) -> Result<()> {
+    /// Trims history per the retention settings and returns the deleted ids.
+    pub fn cleanup_old_entries(&self) -> Result<Vec<i64>> {
         let retention_period = crate::settings::get_recording_retention_period(&self.app_handle);
         let history_limit = crate::settings::get_history_limit(&self.app_handle);
         let conn = self.get_connection()?;
@@ -428,13 +478,35 @@ impl HistoryManager {
         // from the Added event without re-fetching). Emit a Deleted event per
         // trimmed row so the UI drops them instead of offering playback and
         // retry on entries that no longer exist.
-        for id in deleted_ids {
+        for &id in &deleted_ids {
             if let Err(e) = (HistoryUpdatePayload::Deleted { id }).emit(&self.app_handle) {
                 error!("Failed to emit history-updated event: {}", e);
             }
         }
 
-        Ok(())
+        Ok(deleted_ids)
+    }
+
+    /// Ids of the entries that the next recording will remove, for the marks on
+    /// the History page (#76). Settings changes never delete anything;
+    /// `save_entry` runs the cleanup after it inserts the new recording.
+    pub fn next_trim_ids(&self) -> Result<Vec<i64>> {
+        Self::next_trim_ids_with_conn(
+            &self.get_connection()?,
+            crate::settings::get_recording_retention_period(&self.app_handle),
+            crate::settings::get_history_limit(&self.app_handle),
+        )
+    }
+
+    fn next_trim_ids_with_conn(
+        conn: &Connection,
+        retention_period: crate::settings::RecordingRetentionPeriod,
+        history_limit: usize,
+    ) -> Result<Vec<i64>> {
+        // The new recording takes one of the kept places.
+        let entries =
+            Self::entries_to_trim(conn, retention_period, history_limit.saturating_sub(1))?;
+        Ok(entries.into_iter().map(|(id, _)| id).collect())
     }
 
     /// Core of `cleanup_old_entries`, extracted with an explicit connection +
@@ -448,20 +520,50 @@ impl HistoryManager {
         retention_period: crate::settings::RecordingRetentionPeriod,
         history_limit: usize,
     ) -> Result<Vec<i64>> {
-        match retention_period {
-            crate::settings::RecordingRetentionPeriod::Never => {
-                // Don't delete anything
-                Ok(Vec::new())
+        let entries = Self::entries_to_trim(conn, retention_period, history_limit)?;
+        Ok(Self::delete_entries_and_files(conn, recordings_dir, &entries)?.deleted_ids)
+    }
+
+    /// The unsaved entries that the retention settings no longer keep. The
+    /// cleanup and the marks on the History page both use this selection.
+    fn entries_to_trim(
+        conn: &Connection,
+        retention_period: crate::settings::RecordingRetentionPeriod,
+        history_limit: usize,
+    ) -> Result<Vec<(i64, String)>> {
+        use crate::settings::RecordingRetentionPeriod::*;
+
+        const DAY_SECONDS: i64 = 24 * 60 * 60;
+        let days = match retention_period {
+            Never => return Ok(Vec::new()),
+            PreserveLimit => {
+                // Newest means last recorded, which is the id order of the
+                // History page. Timestamps can go backward with the system
+                // clock and would then trim the recording just made (#347).
+                return Self::query_trim_rows(
+                    conn,
+                    "SELECT id, file_name FROM transcription_history
+                     WHERE saved = 0 ORDER BY id DESC LIMIT -1 OFFSET ?1",
+                    i64::try_from(history_limit).unwrap_or(i64::MAX),
+                );
             }
-            crate::settings::RecordingRetentionPeriod::PreserveLimit => {
-                // Use the old count-based logic with history_limit
-                Self::cleanup_by_count_with_conn(conn, recordings_dir, history_limit)
-            }
-            _ => {
-                // Use time-based logic
-                Self::cleanup_by_time_with_conn(conn, recordings_dir, retention_period)
-            }
-        }
+            Days3 => 3,
+            Weeks2 => 14,
+            Months3 => 90,
+        };
+        Self::query_trim_rows(
+            conn,
+            "SELECT id, file_name FROM transcription_history WHERE saved = 0 AND timestamp < ?1",
+            Utc::now().timestamp() - days * DAY_SECONDS,
+        )
+    }
+
+    fn query_trim_rows(conn: &Connection, sql: &str, param: i64) -> Result<Vec<(i64, String)>> {
+        let rows = conn
+            .prepare(sql)?
+            .query_map([param], |row| Ok((row.get(0)?, row.get(1)?)))?
+            .collect::<rusqlite::Result<_>>()?;
+        Ok(rows)
     }
 
     /// Hook run by the settings commands after a new history limit or
@@ -570,84 +672,6 @@ impl HistoryManager {
             deletion.deleted_files
         );
         Ok(deletion)
-    }
-
-    fn cleanup_by_count_with_conn(
-        conn: &Connection,
-        recordings_dir: &Path,
-        limit: usize,
-    ) -> Result<Vec<i64>> {
-        // Get all entries that are not saved, ordered by timestamp desc
-        let mut stmt = conn.prepare(
-            "SELECT id, file_name FROM transcription_history WHERE saved = 0 ORDER BY timestamp DESC"
-        )?;
-
-        let rows = stmt.query_map([], |row| {
-            Ok((row.get::<_, i64>("id")?, row.get::<_, String>("file_name")?))
-        })?;
-
-        let mut entries: Vec<(i64, String)> = Vec::new();
-        for row in rows {
-            entries.push(row?);
-        }
-
-        if entries.len() > limit {
-            let entries_to_delete = &entries[limit..];
-            let deleted_ids =
-                Self::delete_entries_and_files(conn, recordings_dir, entries_to_delete)?
-                    .deleted_ids;
-
-            if !deleted_ids.is_empty() {
-                debug!(
-                    "Cleaned up {} old history entries by count",
-                    deleted_ids.len()
-                );
-            }
-            return Ok(deleted_ids);
-        }
-
-        Ok(Vec::new())
-    }
-
-    fn cleanup_by_time_with_conn(
-        conn: &Connection,
-        recordings_dir: &Path,
-        retention_period: crate::settings::RecordingRetentionPeriod,
-    ) -> Result<Vec<i64>> {
-        // Calculate cutoff timestamp (current time minus retention period)
-        let now = Utc::now().timestamp();
-        let cutoff_timestamp = match retention_period {
-            crate::settings::RecordingRetentionPeriod::Days3 => now - (3 * 24 * 60 * 60), // 3 days in seconds
-            crate::settings::RecordingRetentionPeriod::Weeks2 => now - (2 * 7 * 24 * 60 * 60), // 2 weeks in seconds
-            crate::settings::RecordingRetentionPeriod::Months3 => now - (3 * 30 * 24 * 60 * 60), // 3 months in seconds (approximate)
-            _ => unreachable!("Should not reach here"),
-        };
-
-        // Get all unsaved entries older than the cutoff timestamp
-        let mut stmt = conn.prepare(
-            "SELECT id, file_name FROM transcription_history WHERE saved = 0 AND timestamp < ?1",
-        )?;
-
-        let rows = stmt.query_map(params![cutoff_timestamp], |row| {
-            Ok((row.get::<_, i64>("id")?, row.get::<_, String>("file_name")?))
-        })?;
-
-        let mut entries_to_delete: Vec<(i64, String)> = Vec::new();
-        for row in rows {
-            entries_to_delete.push(row?);
-        }
-
-        let deleted_ids =
-            Self::delete_entries_and_files(conn, recordings_dir, &entries_to_delete)?.deleted_ids;
-
-        if !deleted_ids.is_empty() {
-            debug!(
-                "Cleaned up {} old history entries based on retention period",
-                deleted_ids.len()
-            );
-        }
-
-        Ok(deleted_ids)
     }
 
     pub async fn get_history_entries(
@@ -1295,6 +1319,103 @@ mod tests {
         // entries (timestamps 100 and 200).
         deleted_ids.sort_unstable();
         assert_eq!(deleted_ids, vec![1, 2]);
+    }
+
+    #[test]
+    fn starred_undelivered_entry_survives_cleanup() {
+        let conn = setup_conn();
+        let dir = tempfile::tempdir().expect("create temp recordings dir");
+        insert_entry(&conn, 100, "refused by the queue", None);
+
+        let entry = HistoryManager::star_entry_with_conn(&conn, 1).expect("star entry");
+        assert!(entry.saved);
+        HistoryManager::cleanup_old_entries_with_conn(
+            &conn,
+            dir.path(),
+            crate::settings::RecordingRetentionPeriod::PreserveLimit,
+            0,
+        )
+        .expect("run cleanup");
+
+        assert_eq!(row_count(&conn, 1), 1);
+        assert!(HistoryManager::star_entry_with_conn(&conn, 2).is_err());
+    }
+
+    #[test]
+    fn only_a_count_limit_of_zero_keeps_no_history() {
+        use crate::settings::RecordingRetentionPeriod::{Days3, Never, PreserveLimit};
+        assert!(!HistoryManager::settings_keep_history(PreserveLimit, 0));
+        assert!(HistoryManager::settings_keep_history(PreserveLimit, 1));
+        // The count limit has no effect in the other modes.
+        assert!(HistoryManager::settings_keep_history(Never, 0));
+        assert!(HistoryManager::settings_keep_history(Days3, 0));
+    }
+
+    fn trim_ids(
+        conn: &Connection,
+        period: crate::settings::RecordingRetentionPeriod,
+        limit: usize,
+    ) -> Vec<i64> {
+        let mut ids =
+            HistoryManager::next_trim_ids_with_conn(conn, period, limit).expect("trim ids");
+        ids.sort_unstable();
+        ids
+    }
+
+    #[test]
+    fn marked_entries_are_the_ones_the_next_recording_removes() {
+        use crate::settings::RecordingRetentionPeriod::PreserveLimit;
+        for limit in [0, 1, 3, 4, 5, 6] {
+            let conn = setup_conn();
+            let dir = tempfile::tempdir().expect("create temp recordings dir");
+            // The clock went backward after the third recording (#347).
+            for timestamp in [1000, 1100, 1200, 100, 200] {
+                insert_entry(&conn, timestamp, "text", None);
+            }
+            conn.execute(
+                "UPDATE transcription_history SET saved = 1 WHERE id = 2",
+                [],
+            )
+            .expect("save entry");
+            let marked = trim_ids(&conn, PreserveLimit, limit);
+
+            insert_entry(&conn, 300, "next recording", None);
+            let mut removed = HistoryManager::cleanup_old_entries_with_conn(
+                &conn,
+                dir.path(),
+                PreserveLimit,
+                limit,
+            )
+            .expect("run cleanup");
+            removed.sort_unstable();
+
+            // Only a limit of zero also removes the new recording, id 6.
+            if limit == 0 {
+                assert_eq!(removed.pop(), Some(6));
+            }
+            assert_eq!(marked, removed, "limit {limit}");
+        }
+    }
+
+    #[test]
+    fn time_retention_marks_only_old_unsaved_entries() {
+        use crate::settings::RecordingRetentionPeriod::{Days3, Months3, Never, Weeks2};
+        let conn = setup_conn();
+        let now = Utc::now().timestamp();
+        for days in [200, 91, 89, 15, 13, 4, 2] {
+            insert_entry(&conn, now - days * 24 * 60 * 60, "text", None);
+        }
+        conn.execute(
+            "UPDATE transcription_history SET saved = 1 WHERE id = 1",
+            [],
+        )
+        .expect("save oldest entry");
+
+        // The count limit has no effect in these modes.
+        assert_eq!(trim_ids(&conn, Days3, 1), [2, 3, 4, 5, 6]);
+        assert_eq!(trim_ids(&conn, Weeks2, 1), [2, 3, 4]);
+        assert_eq!(trim_ids(&conn, Months3, 1), [2]);
+        assert!(trim_ids(&conn, Never, 1).is_empty());
     }
 
     #[test]
