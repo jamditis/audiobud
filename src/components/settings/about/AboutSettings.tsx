@@ -107,6 +107,10 @@ export const AboutSettings: React.FC<AboutSettingsProps> = ({ onNavigate }) => {
                 label: "whisper.cpp",
                 url: "https://github.com/ggerganov/whisper.cpp",
               },
+              {
+                label: t("settings.about.acknowledgments.whisper.license"),
+                url: "https://github.com/openai/whisper/blob/main/LICENSE",
+              },
             ],
           },
         ].map(({ key, links }) => (

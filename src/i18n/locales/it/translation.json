@@ -725,7 +725,8 @@
         "whisper": {
           "title": "Whisper.cpp",
           "description": "Inferenza locale ad alte prestazioni del modello Whisper di OpenAI",
-          "details": "AudioBud può trascrivere anche con Whisper.cpp, con accelerazione sulla GPU. Grazie a Georgi Gerganov e ai collaboratori."
+          "details": "AudioBud può trascrivere anche con Whisper.cpp, con accelerazione sulla GPU. Grazie a Georgi Gerganov e ai collaboratori.",
+          "license": "OpenAI Whisper (licenza MIT)"
         }
       },
       "guide": {

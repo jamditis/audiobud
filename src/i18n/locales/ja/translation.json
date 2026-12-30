@@ -723,7 +723,8 @@
         "whisper": {
           "title": "Whisper.cpp",
           "description": "OpenAIのWhisperモデルをローカルで高速に推論",
-          "details": "AudioBudはWhisper.cppでも文字起こしでき、GPUで高速化されます。Georgi Gerganov氏と貢献者の皆様に感謝します。"
+          "details": "AudioBudはWhisper.cppでも文字起こしでき、GPUで高速化されます。Georgi Gerganov氏と貢献者の皆様に感謝します。",
+          "license": "OpenAI Whisper（MIT ライセンス）"
         }
       },
       "guide": {

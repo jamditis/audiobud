@@ -4,6 +4,9 @@
   width: 172px;
   display: grid;
   grid-template-columns: auto 1fr auto;
+  /* The frog is taller than the content box. An auto row would grow downward
+     with it and push everything below the center of the pill. */
+  grid-template-rows: 100%;
   align-items: center;
   padding: 6px;
   /* dark-pond glass with a lily-pad green rim and a soft teal water glow */
@@ -101,7 +104,7 @@
 
 .bars-container {
   display: flex;
-  align-items: end;
+  align-items: center;
   justify-content: center;
   gap: 3px;
   padding-bottom: 0px;

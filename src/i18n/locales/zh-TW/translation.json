@@ -723,7 +723,8 @@
         "whisper": {
           "title": "Whisper.cpp",
           "description": "OpenAI Whisper 模型的高效能本機推論",
-          "details": "AudioBud 也可以使用 Whisper.cpp 進行轉錄，並透過 GPU 加速。感謝 Georgi Gerganov 和貢獻者們。"
+          "details": "AudioBud 也可以使用 Whisper.cpp 進行轉錄，並透過 GPU 加速。感謝 Georgi Gerganov 和貢獻者們。",
+          "license": "OpenAI Whisper（MIT 授權條款）"
         }
       },
       "guide": {
