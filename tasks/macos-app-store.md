@@ -11,7 +11,7 @@ Publish AudioBud 0.6.7 for Apple-silicon Macs through the Mac App Store. Keep th
 - Team ID: `5624SD289G`
 - App Store Connect app ID: `6807177167`
 - Version: `0.6.7`
-- App Store build: `4` (Apple reviewed 0.6.0 build 1, and that build has expired)
+- App Store build: `5` (Apple reviewed 0.6.0 build 1, and that build has expired)
 
 ## Required package properties
 
@@ -139,19 +139,20 @@ xcodebuild -license` still required). MAS signing does not use local
 
 ### December 30 package record
 
-- Source commit: `ffb724e` on `release/v0.6.7-mas`
+- Source commit: `93cc1de` on `release/v0.6.7-mas`
 - Package: `artifacts/app-store/AudioBud_0.6.7_macos_app_store.pkg`
-- SHA-256: `e265262151a49141169b65bd80db0340089288747286fe26cc45f45348bb1b93`
-- Version `0.6.7`, bundle version `4`, thin arm64, macOS 12.0 or later
+- SHA-256: `1f599e6f278284a8feb16b3a24db031fe340294221181258d517de74599d5431`
+- Version `0.6.7`, bundle version `5`, thin arm64, macOS 12.0 or later
 - Tested on macOS 27.3.1 with a Developer ID copy of the same app that has the
-  sandbox entitlements: the first permission page, the button that opens System
-  Settings, AudioBud in the + menu there, the microphone prompt, and the
-  Microphone page after a refusal.
-- Tested on build 3 and not repeated on build 4: Whisper Turbo download,
-  dictation into TextEdit, settings, reopen, and five quits with the model
-  loaded. Build 4 changes only the permission requests and the permission page.
-- Not tested: the macOS screens after the user selects AudioBud in the + menu,
-  push-to-talk, post-processing, models other than Whisper Turbo, and Apple
+  sandbox entitlements: the recording and transcribing overlay over a light and
+  a dark window, and five quits with the model loaded.
+- Tested on build 4 and not repeated on build 5: the permission page, both
+  permission grants, Whisper Turbo download, and dictation into TextEdit. Build
+  5 changes only the overlay window.
+- The overlay window draws an opaque page, because transparency needs a private
+  API. The app clips the window to the pill. The corner radius in `overlay.rs`
+  must match `RecordingOverlay.css`.
+- Not tested: push-to-talk, post-processing, models other than Whisper Turbo, and Apple
   validation.
 - Upload and App Store Connect: not started.
 
