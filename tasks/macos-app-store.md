@@ -141,7 +141,7 @@ xcodebuild -license` still required). MAS signing does not use local
 
 - Source commit: `eebf055` on `release/v0.6.7-mas`
 - Package: `artifacts/app-store/AudioBud_0.6.7_macos_app_store.pkg`
-- SHA-256: `7cae35c3ece77a301233585ddc7a33453985e3c2edbcd4f24581f7b95da38b08`
+- SHA-256: `0339c4b4b1c1b7fd876689d6e53b7551cd37c054239fbe5ffaa1524cd18d5c60`
 - Version `0.6.7`, bundle version `6`, thin arm64, macOS 12.0 or later
 - Tested on macOS 27.3.1 with a Developer ID copy of the same app that has the
   sandbox entitlements: the recording overlay, and five quits with the model
@@ -154,6 +154,9 @@ xcodebuild -license` still required). MAS signing does not use local
   must match `RecordingOverlay.css`.
 - Not tested: push-to-talk, post-processing, models other than Whisper Turbo, and Apple
   validation.
+- Apple validation: refused the first build 6 package on December 30 (error
+  90255, one file that only its owner could read). The package above has the same
+  app with corrected file modes. It is not validated yet.
 - Upload and App Store Connect: not started.
 
 ### Open points before the reply
